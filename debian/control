@@ -12,7 +12,8 @@ Architecture: any
 Depends: 
     python3, 
     ${misc:Depends}
-Description: Meson-based CLI project template with example app
- prompts is a template repository for small Python command-line utilities.
- It currently ships the prompts example application and Debian packaging
- metadata, and includes Python unittest integration.
+Description: Read and write AI tool caches for user prompts
+ prompts auto-detects and reads/writes local workspace caches for AI coding
+ tools (Cursor/Grok Build, Windsurf/Devin, Antigravity, ChatGPT/Codex) to
+ list, search, export, and import user prompt history as VCS-friendly Markdown
+ session files under .vibe/.

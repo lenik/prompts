@@ -1,83 +1,165 @@
-# Telugu translations for prompts package.
-# Copyright (C) 2026 THE prompts'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the prompts package.
-# Automatically generated, 2026.
-#
 msgid ""
 msgstr ""
-"Project-Id-Version: prompts 3b1f339-dirty\n"
+"Project-Id-Version: prompts\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-24 22:31+0800\n"
-"PO-Revision-Date: 2026-04-24 22:31+0800\n"
-"Last-Translator: Automatically generated\n"
+"POT-Creation-Date: 2026-12-19 19:28+0800\n"
+"PO-Revision-Date: 2026-12-19 19:30+0800\n"
+"Last-Translator: Lenik <prompts@bodz.net>\n"
 "Language-Team: none\n"
 "Language: te\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=ASCII\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/prompts.c:32
+#: src/prompts.py:43
 msgid ""
-"Usage: prompts [OPTION]... [FILE]...\n"
-"Concatenate FILE(s) to standard output. With no FILE, or when FILE is -,\n"
-"read standard input.\n"
+"Usage: prompts [OPTION]... [COMMAND] [ARG]...\n"
+"Read and write AI tool caches for user prompts.\n"
+"Supported tools: cursor/grok build, windsurf/devin, antigravity, chatgpt.\n"
 msgstr ""
+"వినియోగం: prompts [ఎంపిక]... [కమాండ్] [ఆర్గ్యుమెంట్]...\n"
+"వినియోగదారు ప్రాంప్ట్‌ల కోసం AI సాధన క్యాష్‌లను చదవండి మరియు వ్రాయండి.\n"
+"మద్దతు ఉన్న సాధనాలు: cursor/grok build, windsurf/devin, antigravity, chatgpt.\n"
 
-#: src/prompts.c:38
+#: src/prompts.py:48
+msgid "Commands:\n"
+msgstr "కమాండ్లు:\n"
+
+#: src/prompts.py:50
+msgid "list prompts from detected tool caches\n"
+msgstr "గుర్తించిన సాధన క్యాష్‌ల నుండి ప్రాంప్ట్‌లను జాబితా చేయండి\n"
+
+#: src/prompts.py:52
+msgid "search prompts across detected tool caches\n"
+msgstr "గుర్తించిన సాధన క్యాష్‌లలో ప్రాంప్ట్‌లను వెతకండి\n"
+
+#: src/prompts.py:54
+#, python-brace-format
+msgid "import from Markdown file/dir (default: {path})\n"
+msgstr "Markdown ఫైల్/డైరెక్టరీ నుండి దిగుమతి చేయండి (డిఫాల్ట్: {path})\n"
+
+#: src/prompts.py:56
+#, python-brace-format
+msgid "export to Markdown session files (default command; default: {path})\n"
+msgstr "Markdown సెషన్ ఫైల్‌లకు ఎగుమతి చేయండి (డిఫాల్ట్ కమాండ్; డిఫాల్ట్: {path})\n"
+
+#: src/prompts.py:58
+msgid "Options:\n"
+msgstr "ఎంపికలు:\n"
+
+#: src/prompts.py:60
+msgid "include all workspaces in detected tool caches\n"
+msgstr "గుర్తించిన సాధన క్యాష్‌లలోని అన్ని వర్క్‌స్పేస్‌లను చేర్చండి\n"
+
+#: src/prompts.py:62
+msgid "target workspace directory (default: current directory)\n"
+msgstr "లక్ష్య వర్క్‌స్పేస్ డైరెక్టరీ (డిఫాల్ట్: ప్రస్తుత డైరెక్టరీ)\n"
+
+#: src/prompts.py:64
+#, python-brace-format
+msgid "filter by tool ({tools}); default: auto-detect\n"
+msgstr "సాధనం ద్వారా ఫిల్టర్ చేయండి ({tools}); డిఫాల్ట్: స్వయంచాలక గుర్తింపు\n"
+
+#: src/prompts.py:66
+msgid "output results as JSON (for list/find)\n"
+msgstr "ఫలితాలను JSON గా చూపండి (list/find కోసం)\n"
+
+#: src/prompts.py:68
+msgid "case-sensitive matching for find\n"
+msgstr "find కోసం పెద్ద/చిన్న అక్షరాల భేదంతో సరిపోలిక\n"
+
+#: src/prompts.py:70
 msgid "repeat for more verbose loggings\n"
-msgstr ""
+msgstr "మరింత వివరమైన లాగ్‌ల కోసం పునరావృతం చేయండి\n"
 
-#: src/prompts.c:40
+#: src/prompts.py:72
 msgid "show less logging messages\n"
-msgstr ""
+msgstr "తక్కువ లాగ్ సందేశాలను చూపండి\n"
 
-#: src/prompts.c:42
+#: src/prompts.py:74
 msgid "display this help and exit\n"
-msgstr ""
+msgstr "ఈ సహాయాన్ని చూపి నిష్క్రమించండి\n"
 
-#: src/prompts.c:44
+#: src/prompts.py:76
 msgid "output version information and exit\n"
-msgstr ""
+msgstr "వెర్షన్ సమాచారాన్ని చూపి నిష్క్రమించండి\n"
 
-#: src/prompts.c:46
-#, c-format
-msgid "Report bugs to: <%s>\n"
-msgstr ""
+#: src/prompts.py:78
+#, python-brace-format
+msgid "Report bugs to: <{email}>\n"
+msgstr "దోషాలను ఇక్కడ నివేదించండి: <{email}>\n"
 
-#: src/prompts.c:54
-#, c-format
-msgid "hello, world!\n"
-msgstr ""
+#: src/prompts.py:83
+#, python-brace-format
+msgid "Copyright (C) {year} {author}\n"
+msgstr "కాపీరైట్ (C) {year} {author}\n"
 
-#: src/prompts.c:81
-#, c-format
-msgid "Copyright (C) %d %s\n"
-msgstr ""
+#: src/prompts.py:84
+msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
+msgstr "లైసెన్స్ AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 
-#: src/prompts.c:82
-msgid ""
-"License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
-msgstr ""
-
-#: src/prompts.c:84
+#: src/prompts.py:85
 msgid "This is free software: you are free to change and redistribute it.\n"
-msgstr ""
+msgstr "ఇది ఉచిత సాఫ్ట్‌వేర్: మీరు దీన్ని మార్చడానికి మరియు పునఃపంపిణీ చేయడానికి స్వేచ్ఛ కలిగి ఉన్నారు.\n"
 
-#: src/prompts.c:86
+#: src/prompts.py:86
 msgid "This project opposes AI exploitation and AI hegemony.\n"
-msgstr ""
+msgstr "ఈ ప్రాజెక్ట్ AI దోపిడీని మరియు AI ఆధిపత్యాన్ని వ్యతిరేకిస్తుంది.\n"
 
-#: src/prompts.c:87
-msgid ""
-"This project rejects mindless MIT-style licensing and politically naive BSD-"
-"style licensing.\n"
-msgstr ""
+#: src/prompts.py:89
+msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
+msgstr "ఈ ప్రాజెక్ట్ ఆలోచన లేని MIT-శైలి లైసెన్సింగ్‌ను మరియు రాజకీయంగా అమాయక BSD-శైలి లైసెన్సింగ్‌ను తిరస్కరిస్తుంది.\n"
 
-#: src/prompts.c:90
+#: src/prompts.py:93
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
-msgstr ""
+msgstr "చట్టం అనుమతించిన మేరకు ఎటువంటి వారంటీ లేదు.\n"
 
-#: src/lib.c:49
-#, c-format
-msgid "%s: write error\n"
-msgstr ""
+#: src/prompts.py:161 src/prompts.py:172
+#, python-brace-format
+msgid "{prog}: option '{opt}' requires an argument"
+msgstr "{prog}: '{opt}' ఎంపికకు ఆర్గ్యుమెంట్ అవసరం"
+
+#: src/prompts.py:194
+#, python-brace-format
+msgid "{prog}: unrecognized option '{opt}'"
+msgstr "{prog}: గుర్తించబడని ఎంపిక '{opt}'"
+
+#: src/prompts.py:214
+#, python-brace-format
+msgid "{prog}: unexpected argument for list: {arg}"
+msgstr "{prog}: list కోసం ఊహించని ఆర్గ్యుమెంట్: {arg}"
+
+#: src/prompts.py:227
+#, python-brace-format
+msgid "{prog}: find requires a PATTERN argument"
+msgstr "{prog}: find కు PATTERN ఆర్గ్యుమెంట్ అవసరం"
+
+#: src/prompts.py:253
+#, python-brace-format
+msgid "Exported {inserted} prompt(s) to {path} ({files} file(s) updated, {skipped} already present)"
+msgstr "{inserted} ప్రాంప్ట్‌లు {path} కు ఎగుమతి చేయబడ్డాయి ({files} ఫైల్‌లు నవీకరించబడ్డాయి, {skipped} ఇప్పటికే ఉన్నాయి)"
+
+#: src/prompts.py:264
+#, python-brace-format
+msgid "{prog}: path not found: {path}"
+msgstr "{prog}: మార్గం కనబడలేదు: {path}"
+
+#: src/prompts.py:267
+#, python-brace-format
+msgid "{prog}: failed to read {path}: {err}"
+msgstr "{prog}: {path} చదవడం విఫలమైంది: {err}"
+
+#: src/prompts.py:279
+#, python-brace-format
+msgid "{prog}: no tool workspace cache found for {path}"
+msgstr "{prog}: {path} కోసం సాధన వర్క్‌స్పేస్ క్యాష్ కనబడలేదు"
+
+#: src/prompts.py:296
+#, python-brace-format
+msgid "Imported {prompts} prompt(s) and {gens} generation(s) from {path} into {ws} ({tools})"
+msgstr "{path} నుండి {prompts} ప్రాంప్ట్‌లు మరియు {gens} జనరేషన్‌లు {ws} ({tools}) లోకి దిగుమతి చేయబడ్డాయి"
+
+#: src/prompts.py:306
+#, python-brace-format
+msgid "{prog}: unknown command '{cmd}'"
+msgstr "{prog}: తెలియని కమాండ్ '{cmd}'"

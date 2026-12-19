@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-20 09:03+0800\n"
+"POT-Creation-Date: 2026-12-19 19:28+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,58 +17,159 @@ msgstr ""
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/prompts.py:16
+#: src/prompts.py:43
 msgid ""
-"Usage: prompts [OPTION]... [FILE]...\n"
-"Concatenate FILE(s) to standard output. With no FILE, or when FILE is -,\n"
-"read standard input.\n"
+"Usage: prompts [OPTION]... [COMMAND] [ARG]...\n"
+"Read and write AI tool caches for user prompts.\n"
+"Supported tools: cursor/grok build, windsurf/devin, antigravity, chatgpt.\n"
 msgstr ""
 
-#: src/prompts.py:22
+#: src/prompts.py:48
+msgid "Commands:\n"
+msgstr ""
+
+#: src/prompts.py:50
+msgid "list prompts from detected tool caches\n"
+msgstr ""
+
+#: src/prompts.py:52
+msgid "search prompts across detected tool caches\n"
+msgstr ""
+
+#: src/prompts.py:54
+#, python-brace-format
+msgid "import from Markdown file/dir (default: {path})\n"
+msgstr ""
+
+#: src/prompts.py:56
+#, python-brace-format
+msgid "export to Markdown session files (default command; default: {path})\n"
+msgstr ""
+
+#: src/prompts.py:58
+msgid "Options:\n"
+msgstr ""
+
+#: src/prompts.py:60
+msgid "include all workspaces in detected tool caches\n"
+msgstr ""
+
+#: src/prompts.py:62
+msgid "target workspace directory (default: current directory)\n"
+msgstr ""
+
+#: src/prompts.py:64
+#, python-brace-format
+msgid "filter by tool ({tools}); default: auto-detect\n"
+msgstr ""
+
+#: src/prompts.py:66
+msgid "output results as JSON (for list/find)\n"
+msgstr ""
+
+#: src/prompts.py:68
+msgid "case-sensitive matching for find\n"
+msgstr ""
+
+#: src/prompts.py:70
 msgid "repeat for more verbose loggings\n"
 msgstr ""
 
-#: src/prompts.py:24
+#: src/prompts.py:72
 msgid "show less logging messages\n"
 msgstr ""
 
-#: src/prompts.py:26
+#: src/prompts.py:74
 msgid "display this help and exit\n"
 msgstr ""
 
-#: src/prompts.py:28
+#: src/prompts.py:76
 msgid "output version information and exit\n"
 msgstr ""
 
-#: src/prompts.py:30
+#: src/prompts.py:78
 #, python-brace-format
 msgid "Report bugs to: <{email}>\n"
 msgstr ""
 
-#: src/prompts.py:35
+#: src/prompts.py:83
 #, python-brace-format
 msgid "Copyright (C) {year} {author}\n"
 msgstr ""
 
-#: src/prompts.py:36
+#: src/prompts.py:84
 msgid ""
 "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 msgstr ""
 
-#: src/prompts.py:37
+#: src/prompts.py:85
 msgid "This is free software: you are free to change and redistribute it.\n"
 msgstr ""
 
-#: src/prompts.py:38
+#: src/prompts.py:86
 msgid "This project opposes AI exploitation and AI hegemony.\n"
 msgstr ""
 
-#: src/prompts.py:41
+#: src/prompts.py:89
 msgid ""
 "This project rejects mindless MIT-style licensing and politically naive BSD-"
 "style licensing.\n"
 msgstr ""
 
-#: src/prompts.py:45
+#: src/prompts.py:93
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
+msgstr ""
+
+#: src/prompts.py:161 src/prompts.py:172
+#, python-brace-format
+msgid "{prog}: option '{opt}' requires an argument"
+msgstr ""
+
+#: src/prompts.py:194
+#, python-brace-format
+msgid "{prog}: unrecognized option '{opt}'"
+msgstr ""
+
+#: src/prompts.py:214
+#, python-brace-format
+msgid "{prog}: unexpected argument for list: {arg}"
+msgstr ""
+
+#: src/prompts.py:227
+#, python-brace-format
+msgid "{prog}: find requires a PATTERN argument"
+msgstr ""
+
+#: src/prompts.py:253
+#, python-brace-format
+msgid ""
+"Exported {inserted} prompt(s) to {path} ({files} file(s) updated, {skipped} "
+"already present)"
+msgstr ""
+
+#: src/prompts.py:264
+#, python-brace-format
+msgid "{prog}: path not found: {path}"
+msgstr ""
+
+#: src/prompts.py:267
+#, python-brace-format
+msgid "{prog}: failed to read {path}: {err}"
+msgstr ""
+
+#: src/prompts.py:279
+#, python-brace-format
+msgid "{prog}: no tool workspace cache found for {path}"
+msgstr ""
+
+#: src/prompts.py:296
+#, python-brace-format
+msgid ""
+"Imported {prompts} prompt(s) and {gens} generation(s) from {path} into {ws} "
+"({tools})"
+msgstr ""
+
+#: src/prompts.py:306
+#, python-brace-format
+msgid "{prog}: unknown command '{cmd}'"
 msgstr ""

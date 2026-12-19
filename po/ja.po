@@ -2,80 +2,164 @@ msgid ""
 msgstr ""
 "Project-Id-Version: prompts\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-24 22:31+0800\n"
+"POT-Creation-Date: 2026-12-19 19:28+0800\n"
+"PO-Revision-Date: 2026-12-19 19:30+0800\n"
+"Last-Translator: Lenik <prompts@bodz.net>\n"
+"Language-Team: none\n"
 "Language: ja\n"
+"MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/prompts.c:32
+#: src/prompts.py:43
 msgid ""
-"Usage: prompts [OPTION]... [FILE]...\n"
-"Concatenate FILE(s) to standard output. With no FILE, or when FILE is -,\n"
-"read standard input.\n"
+"Usage: prompts [OPTION]... [COMMAND] [ARG]...\n"
+"Read and write AI tool caches for user prompts.\n"
+"Supported tools: cursor/grok build, windsurf/devin, antigravity, chatgpt.\n"
 msgstr ""
-"使い方: prompts [OPTION]... [FILE]...\n"
-"FILE を連結して標準出力へ出力します。FILE がない場合、または FILE が - の場合"
-"は、\n"
-"標準入力を読み取ります。\n"
+"使い方: prompts [オプション]... [コマンド] [引数]...\n"
+"AI ツールのキャッシュからユーザープロンプトを読み書きします。\n"
+"対応ツール: cursor/grok build, windsurf/devin, antigravity, chatgpt。\n"
 
-#: src/prompts.c:38
+#: src/prompts.py:48
+msgid "Commands:\n"
+msgstr "コマンド:\n"
+
+#: src/prompts.py:50
+msgid "list prompts from detected tool caches\n"
+msgstr "検出されたツールキャッシュのプロンプトを一覧表示する\n"
+
+#: src/prompts.py:52
+msgid "search prompts across detected tool caches\n"
+msgstr "検出されたツールキャッシュからプロンプトを検索する\n"
+
+#: src/prompts.py:54
+#, python-brace-format
+msgid "import from Markdown file/dir (default: {path})\n"
+msgstr "Markdown ファイルまたはディレクトリからインポートする (既定: {path})\n"
+
+#: src/prompts.py:56
+#, python-brace-format
+msgid "export to Markdown session files (default command; default: {path})\n"
+msgstr "Markdown セッションファイルへエクスポートする (既定コマンド; 既定: {path})\n"
+
+#: src/prompts.py:58
+msgid "Options:\n"
+msgstr "オプション:\n"
+
+#: src/prompts.py:60
+msgid "include all workspaces in detected tool caches\n"
+msgstr "検出されたツールキャッシュ内のすべてのワークスペースを含める\n"
+
+#: src/prompts.py:62
+msgid "target workspace directory (default: current directory)\n"
+msgstr "対象ワークスペースディレクトリ (既定: カレントディレクトリ)\n"
+
+#: src/prompts.py:64
+#, python-brace-format
+msgid "filter by tool ({tools}); default: auto-detect\n"
+msgstr "ツールで絞り込む ({tools}); 既定: 自動検出\n"
+
+#: src/prompts.py:66
+msgid "output results as JSON (for list/find)\n"
+msgstr "結果を JSON 形式で出力する (list/find 用)\n"
+
+#: src/prompts.py:68
+msgid "case-sensitive matching for find\n"
+msgstr "find で大文字・小文字を区別して一致させる\n"
+
+#: src/prompts.py:70
 msgid "repeat for more verbose loggings\n"
-msgstr "さらに詳細なログを出すには繰り返して指定\n"
+msgstr "繰り返し指定するとより詳細なログを出力する\n"
 
-#: src/prompts.c:40
+#: src/prompts.py:72
 msgid "show less logging messages\n"
-msgstr "ログメッセージを少なく表示\n"
+msgstr "ログ出力を減らす\n"
 
-#: src/prompts.c:42
+#: src/prompts.py:74
 msgid "display this help and exit\n"
-msgstr "このヘルプを表示して終了\n"
+msgstr "このヘルプを表示して終了する\n"
 
-#: src/prompts.c:44
+#: src/prompts.py:76
 msgid "output version information and exit\n"
-msgstr "バージョン情報を表示して終了\n"
+msgstr "バージョン情報を表示して終了する\n"
 
-#: src/prompts.c:46
-#, fuzzy, c-format
-msgid "Report bugs to: <%s>\n"
-msgstr "不具合報告先: <%s>\n"
+#: src/prompts.py:78
+#, python-brace-format
+msgid "Report bugs to: <{email}>\n"
+msgstr "バグ報告先: <{email}>\n"
 
-#: src/prompts.c:54
-#, c-format
-msgid "hello, world!\n"
-msgstr ""
+#: src/prompts.py:83
+#, python-brace-format
+msgid "Copyright (C) {year} {author}\n"
+msgstr "Copyright (C) {year} {author}\n"
 
-#: src/prompts.c:81
-#, fuzzy, c-format
-msgid "Copyright (C) %d %s\n"
-msgstr "Copyright (C) %d %s\n"
+#: src/prompts.py:84
+msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
+msgstr "ライセンス AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 
-#: src/prompts.c:82
-msgid ""
-"License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
-msgstr ""
-"ライセンス AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
-
-#: src/prompts.c:84
+#: src/prompts.py:85
 msgid "This is free software: you are free to change and redistribute it.\n"
-msgstr "これはフリーソフトウェアです。自由に改変および再配布できます。\n"
+msgstr "これはフリーソフトウェアです。自由に変更および再配布できます。\n"
 
-#: src/prompts.c:86
+#: src/prompts.py:86
 msgid "This project opposes AI exploitation and AI hegemony.\n"
-msgstr "このプロジェクトは AI 搾取と AI 覇権に反対します。\n"
+msgstr "このプロジェクトは AI による搾取と AI 覇権に反対します。\n"
 
-#: src/prompts.c:87
-msgid ""
-"This project rejects mindless MIT-style licensing and politically naive BSD-"
-"style licensing.\n"
-msgstr ""
-"このプロジェクトは無批判な MIT 型ライセンスと政治的に愚かな BSD 型ライセンス"
-"に反対します。\n"
+#: src/prompts.py:89
+msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
+msgstr "このプロジェクトは無批判な MIT 型ライセンスと政治的に素朴な BSD 型ライセンスを拒否します。\n"
 
-#: src/prompts.c:90
+#: src/prompts.py:93
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
-msgstr "法の許す範囲で一切の保証はありません。\n"
+msgstr "法律で認められる範囲において、無保証です。\n"
 
-#: src/lib.c:49
-#, c-format
-msgid "%s: write error\n"
-msgstr ""
+#: src/prompts.py:161 src/prompts.py:172
+#, python-brace-format
+msgid "{prog}: option '{opt}' requires an argument"
+msgstr "{prog}: オプション '{opt}' には引数が必要です"
+
+#: src/prompts.py:194
+#, python-brace-format
+msgid "{prog}: unrecognized option '{opt}'"
+msgstr "{prog}: 不明なオプション '{opt}'"
+
+#: src/prompts.py:214
+#, python-brace-format
+msgid "{prog}: unexpected argument for list: {arg}"
+msgstr "{prog}: list に不要な引数があります: {arg}"
+
+#: src/prompts.py:227
+#, python-brace-format
+msgid "{prog}: find requires a PATTERN argument"
+msgstr "{prog}: find には PATTERN 引数が必要です"
+
+#: src/prompts.py:253
+#, python-brace-format
+msgid "Exported {inserted} prompt(s) to {path} ({files} file(s) updated, {skipped} already present)"
+msgstr "{inserted} 件のプロンプトを {path} にエクスポートしました ({files} 件のファイルを更新、{skipped} 件は既存)"
+
+#: src/prompts.py:264
+#, python-brace-format
+msgid "{prog}: path not found: {path}"
+msgstr "{prog}: パスが見つかりません: {path}"
+
+#: src/prompts.py:267
+#, python-brace-format
+msgid "{prog}: failed to read {path}: {err}"
+msgstr "{prog}: {path} の読み込みに失敗しました: {err}"
+
+#: src/prompts.py:279
+#, python-brace-format
+msgid "{prog}: no tool workspace cache found for {path}"
+msgstr "{prog}: {path} に対応するツールワークスペースキャッシュが見つかりません"
+
+#: src/prompts.py:296
+#, python-brace-format
+msgid "Imported {prompts} prompt(s) and {gens} generation(s) from {path} into {ws} ({tools})"
+msgstr "{path} から {prompts} 件のプロンプトと {gens} 件の生成履歴を {ws} ({tools}) にインポートしました"
+
+#: src/prompts.py:306
+#, python-brace-format
+msgid "{prog}: unknown command '{cmd}'"
+msgstr "{prog}: 不明なコマンド '{cmd}'"

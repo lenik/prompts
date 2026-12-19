@@ -10,6 +10,18 @@ from pathlib import Path
 import sys
 from typing import TextIO
 
+# Ensure helper modules installed under pkgdatadir (<prefix>/share/prompts) are importable
+# while keeping only the executable in bindir.
+_self_dir = Path(__file__).resolve().parent
+for _cand in (
+    os.environ.get("PROMPTS_LIBDIR"),
+    str(_self_dir),
+    str(_self_dir.parent / "share" / "prompts"),
+    "/usr/share/prompts",
+):
+    if _cand and os.path.isdir(_cand) and _cand not in sys.path:
+        sys.path.append(_cand)
+
 from prompts_commons import (
     DEFAULT_STORE_DIR,
     SUPPORTED_TOOLS,

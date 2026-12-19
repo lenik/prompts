@@ -33,6 +33,7 @@ bindir = prefix / get_option('bindir')
 datadir = prefix / get_option('datadir')
 localedir = prefix / get_option('localedir')
 mandir = prefix / get_option('mandir')
+pkgdatadir = datadir / meson.project_name()
 pkgdocdir = datadir / 'doc' / meson.project_name()
 
 subdir('po')
@@ -53,7 +54,9 @@ prompts_exe = custom_target(
     install_dir: bindir,
 )
 
-# Never install a bare commons.py (collides across packages); keep module name scoped.
+# Note (for zfr template too): only the CLI executable should go into bindir;
+# helper modules belong in pkgdatadir (or Python site-packages), never bindir,
+# and should be scoped by project name rather than a bare commons.py.
 prompts_commons_mod = custom_target(
     'prompts_commons',
     input: 'src/prompts_commons.py',
@@ -61,7 +64,7 @@ prompts_commons_mod = custom_target(
     command: ['cp', '@INPUT@', '@OUTPUT@'],
     build_by_default: true,
     install: true,
-    install_dir: bindir,
+    install_dir: pkgdatadir,
 )
 
 install_data(

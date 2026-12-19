@@ -7,7 +7,7 @@
 Name:           prompts
 Version:        %{version}
 Release:        1%{?dist}
-Summary:        Meson-based CLI project template with example app
+Summary:        Read and write AI tool caches for user prompts
 
 License:        AGPL-3.0-or-later
 URL:            https://github.com/lenik/prompts
@@ -23,9 +23,10 @@ BuildRequires:  asciidoctor
 Requires:       python3
 
 %description
-prompts is a template repository for small Python command-line utilities.
-It currently ships the prompts example application and Debian packaging
-metadata, and includes Python unittest integration.
+prompts auto-detects and reads/writes local workspace caches for AI coding
+tools (Cursor/Grok Build, Windsurf/Devin, Antigravity, ChatGPT/Codex) to
+list, search, export, and import user prompt history as VCS-friendly Markdown
+session files.
 
 %prep
 %setup -q -n %{name}-%{srcversion}
@@ -46,7 +47,7 @@ meson install -C build --destdir=%{buildroot}
 
 %files
 %{_bindir}/prompts
-%{_bindir}/prompts_commons.py
+%{_datadir}/%{name}/prompts_commons.py
 %{_datadir}/bash-completion/completions/prompts
 %{_mandir}/man1/prompts.1*
 %{_datadir}/doc/%{name}/

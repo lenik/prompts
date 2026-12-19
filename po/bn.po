@@ -1,83 +1,165 @@
-# Bengali translations for prompts package.
-# Copyright (C) 2026 THE prompts'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the prompts package.
-# Automatically generated, 2026.
-#
 msgid ""
 msgstr ""
-"Project-Id-Version: prompts 3b1f339-dirty\n"
+"Project-Id-Version: prompts\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-24 22:31+0800\n"
-"PO-Revision-Date: 2026-04-24 22:31+0800\n"
-"Last-Translator: Automatically generated\n"
+"POT-Creation-Date: 2026-12-19 19:28+0800\n"
+"PO-Revision-Date: 2026-12-19 19:30+0800\n"
+"Last-Translator: Lenik <prompts@bodz.net>\n"
 "Language-Team: none\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=ASCII\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/prompts.c:32
+#: src/prompts.py:43
 msgid ""
-"Usage: prompts [OPTION]... [FILE]...\n"
-"Concatenate FILE(s) to standard output. With no FILE, or when FILE is -,\n"
-"read standard input.\n"
+"Usage: prompts [OPTION]... [COMMAND] [ARG]...\n"
+"Read and write AI tool caches for user prompts.\n"
+"Supported tools: cursor/grok build, windsurf/devin, antigravity, chatgpt.\n"
 msgstr ""
+"ব্যবহার: prompts [অপশন]... [কমান্ড] [আর্গুমেন্ট]...\n"
+"ব্যবহারকারীর প্রম্পটের জন্য AI টুলের ক্যাশ পড়ুন ও লিখুন।\n"
+"সমর্থিত টুল: cursor/grok build, windsurf/devin, antigravity, chatgpt।\n"
 
-#: src/prompts.c:38
+#: src/prompts.py:48
+msgid "Commands:\n"
+msgstr "কমান্ড:\n"
+
+#: src/prompts.py:50
+msgid "list prompts from detected tool caches\n"
+msgstr "শনাক্তকৃত টুল ক্যাশ থেকে প্রম্পটগুলোর তালিকা দেখান\n"
+
+#: src/prompts.py:52
+msgid "search prompts across detected tool caches\n"
+msgstr "শনাক্তকৃত টুল ক্যাশগুলোতে প্রম্পট অনুসন্ধান করুন\n"
+
+#: src/prompts.py:54
+#, python-brace-format
+msgid "import from Markdown file/dir (default: {path})\n"
+msgstr "Markdown ফাইল/ডিরেক্টরি থেকে আমদানি করুন (ডিফল্ট: {path})\n"
+
+#: src/prompts.py:56
+#, python-brace-format
+msgid "export to Markdown session files (default command; default: {path})\n"
+msgstr "Markdown সেশন ফাইলে রপ্তানি করুন (ডিফল্ট কমান্ড; ডিফল্ট: {path})\n"
+
+#: src/prompts.py:58
+msgid "Options:\n"
+msgstr "অপশন:\n"
+
+#: src/prompts.py:60
+msgid "include all workspaces in detected tool caches\n"
+msgstr "শনাক্তকৃত টুল ক্যাশের সব ওয়ার্কস্পেস অন্তর্ভুক্ত করুন\n"
+
+#: src/prompts.py:62
+msgid "target workspace directory (default: current directory)\n"
+msgstr "লক্ষ্য ওয়ার্কস্পেস ডিরেক্টরি (ডিফল্ট: বর্তমান ডিরেক্টরি)\n"
+
+#: src/prompts.py:64
+#, python-brace-format
+msgid "filter by tool ({tools}); default: auto-detect\n"
+msgstr "টুল অনুযায়ী ফিল্টার করুন ({tools}); ডিফল্ট: স্বয়ংক্রিয় শনাক্তকরণ\n"
+
+#: src/prompts.py:66
+msgid "output results as JSON (for list/find)\n"
+msgstr "ফলাফল JSON হিসেবে দেখান (list/find-এর জন্য)\n"
+
+#: src/prompts.py:68
+msgid "case-sensitive matching for find\n"
+msgstr "find-এর জন্য বড়/ছোট হাতের অক্ষর-সংবেদনশীল মিল\n"
+
+#: src/prompts.py:70
 msgid "repeat for more verbose loggings\n"
-msgstr ""
+msgstr "আরও বিস্তারিত লগের জন্য পুনরাবৃত্তি করুন\n"
 
-#: src/prompts.c:40
+#: src/prompts.py:72
 msgid "show less logging messages\n"
-msgstr ""
+msgstr "কম লগ বার্তা দেখান\n"
 
-#: src/prompts.c:42
+#: src/prompts.py:74
 msgid "display this help and exit\n"
-msgstr ""
+msgstr "এই সহায়তা দেখান এবং প্রস্থান করুন\n"
 
-#: src/prompts.c:44
+#: src/prompts.py:76
 msgid "output version information and exit\n"
-msgstr ""
+msgstr "সংস্করণ তথ্য দেখান এবং প্রস্থান করুন\n"
 
-#: src/prompts.c:46
-#, c-format
-msgid "Report bugs to: <%s>\n"
-msgstr ""
+#: src/prompts.py:78
+#, python-brace-format
+msgid "Report bugs to: <{email}>\n"
+msgstr "ত্রুটি জানান: <{email}>\n"
 
-#: src/prompts.c:54
-#, c-format
-msgid "hello, world!\n"
-msgstr ""
+#: src/prompts.py:83
+#, python-brace-format
+msgid "Copyright (C) {year} {author}\n"
+msgstr "স্বত্বাধিকার (C) {year} {author}\n"
 
-#: src/prompts.c:81
-#, c-format
-msgid "Copyright (C) %d %s\n"
-msgstr ""
+#: src/prompts.py:84
+msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
+msgstr "লাইসেন্স AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 
-#: src/prompts.c:82
-msgid ""
-"License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
-msgstr ""
-
-#: src/prompts.c:84
+#: src/prompts.py:85
 msgid "This is free software: you are free to change and redistribute it.\n"
-msgstr ""
+msgstr "এটি মুক্ত সফটওয়্যার: আপনি এটি স্বাধীনভাবে পরিবর্তন ও পুনর্বিতরণ করতে পারেন।\n"
 
-#: src/prompts.c:86
+#: src/prompts.py:86
 msgid "This project opposes AI exploitation and AI hegemony.\n"
-msgstr ""
+msgstr "এই প্রকল্প AI শোষণ ও AI আধিপত্যের বিরোধিতা করে।\n"
 
-#: src/prompts.c:87
-msgid ""
-"This project rejects mindless MIT-style licensing and politically naive BSD-"
-"style licensing.\n"
-msgstr ""
+#: src/prompts.py:89
+msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
+msgstr "এই প্রকল্প নির্বিচার MIT-ধরনের লাইসেন্সিং এবং রাজনৈতিকভাবে সরল BSD-ধরনের লাইসেন্সিং প্রত্যাখ্যান করে।\n"
 
-#: src/prompts.c:90
+#: src/prompts.py:93
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
-msgstr ""
+msgstr "আইন দ্বারা অনুমোদিত সীমা পর্যন্ত কোনো ওয়ারেন্টি নেই।\n"
 
-#: src/lib.c:49
-#, c-format
-msgid "%s: write error\n"
-msgstr ""
+#: src/prompts.py:161 src/prompts.py:172
+#, python-brace-format
+msgid "{prog}: option '{opt}' requires an argument"
+msgstr "{prog}: '{opt}' অপশনের জন্য একটি আর্গুমেন্ট প্রয়োজন"
+
+#: src/prompts.py:194
+#, python-brace-format
+msgid "{prog}: unrecognized option '{opt}'"
+msgstr "{prog}: অজানা অপশন '{opt}'"
+
+#: src/prompts.py:214
+#, python-brace-format
+msgid "{prog}: unexpected argument for list: {arg}"
+msgstr "{prog}: list-এর জন্য অপ্রত্যাশিত আর্গুমেন্ট: {arg}"
+
+#: src/prompts.py:227
+#, python-brace-format
+msgid "{prog}: find requires a PATTERN argument"
+msgstr "{prog}: find-এর জন্য একটি PATTERN আর্গুমেন্ট প্রয়োজন"
+
+#: src/prompts.py:253
+#, python-brace-format
+msgid "Exported {inserted} prompt(s) to {path} ({files} file(s) updated, {skipped} already present)"
+msgstr "{inserted}টি প্রম্পট {path}-এ রপ্তানি করা হয়েছে ({files}টি ফাইল হালনাগাদ, {skipped}টি আগে থেকেই ছিল)"
+
+#: src/prompts.py:264
+#, python-brace-format
+msgid "{prog}: path not found: {path}"
+msgstr "{prog}: পাথ পাওয়া যায়নি: {path}"
+
+#: src/prompts.py:267
+#, python-brace-format
+msgid "{prog}: failed to read {path}: {err}"
+msgstr "{prog}: {path} পড়তে ব্যর্থ: {err}"
+
+#: src/prompts.py:279
+#, python-brace-format
+msgid "{prog}: no tool workspace cache found for {path}"
+msgstr "{prog}: {path}-এর জন্য কোনো টুল ওয়ার্কস্পেস ক্যাশ পাওয়া যায়নি"
+
+#: src/prompts.py:296
+#, python-brace-format
+msgid "Imported {prompts} prompt(s) and {gens} generation(s) from {path} into {ws} ({tools})"
+msgstr "{path} থেকে {prompts}টি প্রম্পট ও {gens}টি জেনারেশন {ws} ({tools})-এ আমদানি করা হয়েছে"
+
+#: src/prompts.py:306
+#, python-brace-format
+msgid "{prog}: unknown command '{cmd}'"
+msgstr "{prog}: অজানা কমান্ড '{cmd}'"

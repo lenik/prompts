@@ -2,79 +2,164 @@ msgid ""
 msgstr ""
 "Project-Id-Version: prompts\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-24 22:31+0800\n"
+"POT-Creation-Date: 2026-12-19 19:28+0800\n"
+"PO-Revision-Date: 2026-12-19 19:30+0800\n"
+"Last-Translator: Lenik <prompts@bodz.net>\n"
+"Language-Team: none\n"
 "Language: eo\n"
+"MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/prompts.c:32
+#: src/prompts.py:43
 msgid ""
-"Usage: prompts [OPTION]... [FILE]...\n"
-"Concatenate FILE(s) to standard output. With no FILE, or when FILE is -,\n"
-"read standard input.\n"
+"Usage: prompts [OPTION]... [COMMAND] [ARG]...\n"
+"Read and write AI tool caches for user prompts.\n"
+"Supported tools: cursor/grok build, windsurf/devin, antigravity, chatgpt.\n"
 msgstr ""
-"Uzo: prompts [OPTION]... [FILE]...\n"
-"Kunigas FILE(j)n al norma eligo. Sen FILE, au kiam FILE estas -,\n"
-"legi de norma enigo.\n"
+"Uzado: prompts [OPCIO]... [KOMANDO] [ARG]...\n"
+"Legi kaj skribi kaŝmemorojn de AI-iloj por uzantaj instigoj.\n"
+"Subtenataj iloj: cursor/grok build, windsurf/devin, antigravity, chatgpt.\n"
 
-#: src/prompts.c:38
+#: src/prompts.py:48
+msgid "Commands:\n"
+msgstr "Komandoj:\n"
+
+#: src/prompts.py:50
+msgid "list prompts from detected tool caches\n"
+msgstr "listigi instigojn el detektitaj il-kaŝmemoroj\n"
+
+#: src/prompts.py:52
+msgid "search prompts across detected tool caches\n"
+msgstr "serĉi instigojn en detektitaj il-kaŝmemoroj\n"
+
+#: src/prompts.py:54
+#, python-brace-format
+msgid "import from Markdown file/dir (default: {path})\n"
+msgstr "importi el Markdown-dosiero/dosierujo (defaŭlte: {path})\n"
+
+#: src/prompts.py:56
+#, python-brace-format
+msgid "export to Markdown session files (default command; default: {path})\n"
+msgstr "eksporti al Markdown-seancdosieroj (defaŭlta komando; defaŭlte: {path})\n"
+
+#: src/prompts.py:58
+msgid "Options:\n"
+msgstr "Opcioj:\n"
+
+#: src/prompts.py:60
+msgid "include all workspaces in detected tool caches\n"
+msgstr "inkludi ĉiujn laborkampojn en detektitaj il-kaŝmemoroj\n"
+
+#: src/prompts.py:62
+msgid "target workspace directory (default: current directory)\n"
+msgstr "cela laborkampa dosierujo (defaŭlte: aktuala dosierujo)\n"
+
+#: src/prompts.py:64
+#, python-brace-format
+msgid "filter by tool ({tools}); default: auto-detect\n"
+msgstr "filtri laŭ ilo ({tools}); defaŭlte: aŭtomata detekto\n"
+
+#: src/prompts.py:66
+msgid "output results as JSON (for list/find)\n"
+msgstr "eligi rezultojn kiel JSON (por list/find)\n"
+
+#: src/prompts.py:68
+msgid "case-sensitive matching for find\n"
+msgstr "uskledistinga kongruado por find\n"
+
+#: src/prompts.py:70
 msgid "repeat for more verbose loggings\n"
 msgstr "ripetu por pli detalaj protokoloj\n"
 
-#: src/prompts.c:40
+#: src/prompts.py:72
 msgid "show less logging messages\n"
-msgstr "montri malpli da protokolaj mesagxoj\n"
+msgstr "montri malpli da protokolmesaĝoj\n"
 
-#: src/prompts.c:42
+#: src/prompts.py:74
 msgid "display this help and exit\n"
-msgstr "montri cxi tiun helpon kaj eliri\n"
+msgstr "montri ĉi tiun helpon kaj eliri\n"
 
-#: src/prompts.c:44
+#: src/prompts.py:76
 msgid "output version information and exit\n"
 msgstr "montri versiajn informojn kaj eliri\n"
 
-#: src/prompts.c:46
-#, fuzzy, c-format
-msgid "Report bugs to: <%s>\n"
-msgstr "Raportu cimojn al: <%s>\n"
+#: src/prompts.py:78
+#, python-brace-format
+msgid "Report bugs to: <{email}>\n"
+msgstr "Raporti cimojn al: <{email}>\n"
 
-#: src/prompts.c:54
-#, c-format
-msgid "hello, world!\n"
-msgstr ""
+#: src/prompts.py:83
+#, python-brace-format
+msgid "Copyright (C) {year} {author}\n"
+msgstr "Kopirajto (C) {year} {author}\n"
 
-#: src/prompts.c:81
-#, fuzzy, c-format
-msgid "Copyright (C) %d %s\n"
-msgstr "Kopirajto (C) %d %s\n"
+#: src/prompts.py:84
+msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
+msgstr "Permesilo AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 
-#: src/prompts.c:82
-msgid ""
-"License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
-msgstr ""
-"Permesilo AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
-
-#: src/prompts.c:84
+#: src/prompts.py:85
 msgid "This is free software: you are free to change and redistribute it.\n"
-msgstr "Tio estas libera programaro: vi rajtas sxangxi kaj redistribui gxin.\n"
+msgstr "Ĉi tio estas libera programaro: vi rajtas libere ŝanĝi kaj redistribui ĝin.\n"
 
-#: src/prompts.c:86
+#: src/prompts.py:86
 msgid "This project opposes AI exploitation and AI hegemony.\n"
-msgstr "Tiu projekto kontrauxas AI-ekspluaton kaj AI-hegemonion.\n"
+msgstr "Ĉi tiu projekto kontraŭas AI-ekspluatadon kaj AI-hegemonion.\n"
 
-#: src/prompts.c:87
-msgid ""
-"This project rejects mindless MIT-style licensing and politically naive BSD-"
-"style licensing.\n"
-msgstr ""
-"Tiu projekto malakceptas senpripensan MIT-stilan permesilon kaj politike "
-"naivan BSD-stilan permesilon.\n"
+#: src/prompts.py:89
+msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
+msgstr "Ĉi tiu projekto malakceptas senpripensan MIT-permesiladon kaj politike naivan BSD-permesiladon.\n"
 
-#: src/prompts.c:90
+#: src/prompts.py:93
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
-msgstr "NE ESTAS GARANTIO, lau la amplekso permesita de la lexo.\n"
+msgstr "Ekzistas NENIU GARANTIO, laŭ la limoj permesitaj de leĝo.\n"
 
-#: src/lib.c:49
-#, c-format
-msgid "%s: write error\n"
-msgstr ""
+#: src/prompts.py:161 src/prompts.py:172
+#, python-brace-format
+msgid "{prog}: option '{opt}' requires an argument"
+msgstr "{prog}: opcio '{opt}' postulas argumenton"
+
+#: src/prompts.py:194
+#, python-brace-format
+msgid "{prog}: unrecognized option '{opt}'"
+msgstr "{prog}: nekonata opcio '{opt}'"
+
+#: src/prompts.py:214
+#, python-brace-format
+msgid "{prog}: unexpected argument for list: {arg}"
+msgstr "{prog}: neatendita argumento por list: {arg}"
+
+#: src/prompts.py:227
+#, python-brace-format
+msgid "{prog}: find requires a PATTERN argument"
+msgstr "{prog}: find postulas argumenton PATTERN"
+
+#: src/prompts.py:253
+#, python-brace-format
+msgid "Exported {inserted} prompt(s) to {path} ({files} file(s) updated, {skipped} already present)"
+msgstr "Eksportis {inserted} instigo(j)n al {path} ({files} dosiero(j) ĝisdatigitaj, {skipped} jam ĉeestis)"
+
+#: src/prompts.py:264
+#, python-brace-format
+msgid "{prog}: path not found: {path}"
+msgstr "{prog}: vojo ne trovita: {path}"
+
+#: src/prompts.py:267
+#, python-brace-format
+msgid "{prog}: failed to read {path}: {err}"
+msgstr "{prog}: malsukcesis legi {path}: {err}"
+
+#: src/prompts.py:279
+#, python-brace-format
+msgid "{prog}: no tool workspace cache found for {path}"
+msgstr "{prog}: neniu il-laborkampa kaŝmemoro trovita por {path}"
+
+#: src/prompts.py:296
+#, python-brace-format
+msgid "Imported {prompts} prompt(s) and {gens} generation(s) from {path} into {ws} ({tools})"
+msgstr "Importis {prompts} instigo(j)n kaj {gens} generadon(jn) el {path} en {ws} ({tools})"
+
+#: src/prompts.py:306
+#, python-brace-format
+msgid "{prog}: unknown command '{cmd}'"
+msgstr "{prog}: nekonata komando '{cmd}'"

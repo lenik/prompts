@@ -3,11 +3,11 @@
 pkgname=prompts
 pkgver=0.0.0
 pkgrel=1
-pkgdesc="Meson-based CLI template"
+pkgdesc="Read and write AI tool caches for user prompts"
 arch=('any')
 url="https://github.com/lenik/prompts"
 license=('AGPL-3.0-or-later')
-depends=('bash')
+depends=('python')
 makedepends=('meson' 'ninja' 'asciidoctor')
 source=()
 sha256sums=()

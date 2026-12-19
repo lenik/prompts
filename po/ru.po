@@ -1,85 +1,165 @@
-# Russian translations for prompts package.
-# Copyright (C) 2026 THE prompts'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the prompts package.
-# Automatically generated, 2026.
-#
 msgid ""
 msgstr ""
-"Project-Id-Version: prompts 3b1f339-dirty\n"
+"Project-Id-Version: prompts\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-24 22:31+0800\n"
-"PO-Revision-Date: 2026-04-24 22:31+0800\n"
-"Last-Translator: Automatically generated\n"
+"POT-Creation-Date: 2026-12-19 19:28+0800\n"
+"PO-Revision-Date: 2026-12-19 19:30+0800\n"
+"Last-Translator: Lenik <prompts@bodz.net>\n"
 "Language-Team: none\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=ASCII\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
-"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: src/prompts.c:32
+#: src/prompts.py:43
 msgid ""
-"Usage: prompts [OPTION]... [FILE]...\n"
-"Concatenate FILE(s) to standard output. With no FILE, or when FILE is -,\n"
-"read standard input.\n"
+"Usage: prompts [OPTION]... [COMMAND] [ARG]...\n"
+"Read and write AI tool caches for user prompts.\n"
+"Supported tools: cursor/grok build, windsurf/devin, antigravity, chatgpt.\n"
 msgstr ""
+"Использование: prompts [ПАРАМЕТР]... [КОМАНДА] [АРГУМЕНТ]...\n"
+"Чтение и запись кэшей ИИ-инструментов для пользовательских промптов.\n"
+"Поддерживаемые инструменты: cursor/grok build, windsurf/devin, antigravity, chatgpt.\n"
 
-#: src/prompts.c:38
+#: src/prompts.py:48
+msgid "Commands:\n"
+msgstr "Команды:\n"
+
+#: src/prompts.py:50
+msgid "list prompts from detected tool caches\n"
+msgstr "вывести список промптов из обнаруженных кэшей инструментов\n"
+
+#: src/prompts.py:52
+msgid "search prompts across detected tool caches\n"
+msgstr "искать промпты в обнаруженных кэшах инструментов\n"
+
+#: src/prompts.py:54
+#, python-brace-format
+msgid "import from Markdown file/dir (default: {path})\n"
+msgstr "импортировать из файла/каталога Markdown (по умолчанию: {path})\n"
+
+#: src/prompts.py:56
+#, python-brace-format
+msgid "export to Markdown session files (default command; default: {path})\n"
+msgstr "экспортировать в файлы сессий Markdown (команда по умолчанию; по умолчанию: {path})\n"
+
+#: src/prompts.py:58
+msgid "Options:\n"
+msgstr "Параметры:\n"
+
+#: src/prompts.py:60
+msgid "include all workspaces in detected tool caches\n"
+msgstr "включить все рабочие области из обнаруженных кэшей\n"
+
+#: src/prompts.py:62
+msgid "target workspace directory (default: current directory)\n"
+msgstr "целевой каталог рабочей области (по умолчанию: текущий каталог)\n"
+
+#: src/prompts.py:64
+#, python-brace-format
+msgid "filter by tool ({tools}); default: auto-detect\n"
+msgstr "фильтр по инструменту ({tools}); по умолчанию: автоопределение\n"
+
+#: src/prompts.py:66
+msgid "output results as JSON (for list/find)\n"
+msgstr "выводить результаты в формате JSON (для list/find)\n"
+
+#: src/prompts.py:68
+msgid "case-sensitive matching for find\n"
+msgstr "поиск с учётом регистра для find\n"
+
+#: src/prompts.py:70
 msgid "repeat for more verbose loggings\n"
-msgstr ""
+msgstr "повторите для более подробного вывода журнала\n"
 
-#: src/prompts.c:40
+#: src/prompts.py:72
 msgid "show less logging messages\n"
-msgstr ""
+msgstr "показывать меньше сообщений журнала\n"
 
-#: src/prompts.c:42
+#: src/prompts.py:74
 msgid "display this help and exit\n"
-msgstr ""
+msgstr "показать эту справку и выйти\n"
 
-#: src/prompts.c:44
+#: src/prompts.py:76
 msgid "output version information and exit\n"
-msgstr ""
+msgstr "показать сведения о версии и выйти\n"
 
-#: src/prompts.c:46
-#, c-format
-msgid "Report bugs to: <%s>\n"
-msgstr ""
+#: src/prompts.py:78
+#, python-brace-format
+msgid "Report bugs to: <{email}>\n"
+msgstr "Сообщать об ошибках: <{email}>\n"
 
-#: src/prompts.c:54
-#, c-format
-msgid "hello, world!\n"
-msgstr ""
+#: src/prompts.py:83
+#, python-brace-format
+msgid "Copyright (C) {year} {author}\n"
+msgstr "Авторские права (C) {year} {author}\n"
 
-#: src/prompts.c:81
-#, c-format
-msgid "Copyright (C) %d %s\n"
-msgstr ""
+#: src/prompts.py:84
+msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
+msgstr "Лицензия AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 
-#: src/prompts.c:82
-msgid ""
-"License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
-msgstr ""
-
-#: src/prompts.c:84
+#: src/prompts.py:85
 msgid "This is free software: you are free to change and redistribute it.\n"
-msgstr ""
+msgstr "Это свободное ПО: вы вправе изменять и распространять его.\n"
 
-#: src/prompts.c:86
+#: src/prompts.py:86
 msgid "This project opposes AI exploitation and AI hegemony.\n"
-msgstr ""
+msgstr "Этот проект выступает против эксплуатации и гегемонии ИИ.\n"
 
-#: src/prompts.c:87
-msgid ""
-"This project rejects mindless MIT-style licensing and politically naive BSD-"
-"style licensing.\n"
-msgstr ""
+#: src/prompts.py:89
+msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
+msgstr "Этот проект отвергает бездумное лицензирование в стиле MIT и политически наивное лицензирование в стиле BSD.\n"
 
-#: src/prompts.c:90
+#: src/prompts.py:93
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
-msgstr ""
+msgstr "Никаких ГАРАНТИЙ не предоставляется в пределах, допускаемых законом.\n"
 
-#: src/lib.c:49
-#, c-format
-msgid "%s: write error\n"
-msgstr ""
+#: src/prompts.py:161 src/prompts.py:172
+#, python-brace-format
+msgid "{prog}: option '{opt}' requires an argument"
+msgstr "{prog}: параметр '{opt}' требует аргумент"
+
+#: src/prompts.py:194
+#, python-brace-format
+msgid "{prog}: unrecognized option '{opt}'"
+msgstr "{prog}: неизвестный параметр '{opt}'"
+
+#: src/prompts.py:214
+#, python-brace-format
+msgid "{prog}: unexpected argument for list: {arg}"
+msgstr "{prog}: неожиданный аргумент для list: {arg}"
+
+#: src/prompts.py:227
+#, python-brace-format
+msgid "{prog}: find requires a PATTERN argument"
+msgstr "{prog}: команде find требуется аргумент PATTERN"
+
+#: src/prompts.py:253
+#, python-brace-format
+msgid "Exported {inserted} prompt(s) to {path} ({files} file(s) updated, {skipped} already present)"
+msgstr "Экспортировано промптов: {inserted} в {path} (обновлено файлов: {files}, уже существовало: {skipped})"
+
+#: src/prompts.py:264
+#, python-brace-format
+msgid "{prog}: path not found: {path}"
+msgstr "{prog}: путь не найден: {path}"
+
+#: src/prompts.py:267
+#, python-brace-format
+msgid "{prog}: failed to read {path}: {err}"
+msgstr "{prog}: не удалось прочитать {path}: {err}"
+
+#: src/prompts.py:279
+#, python-brace-format
+msgid "{prog}: no tool workspace cache found for {path}"
+msgstr "{prog}: кэш рабочей области для {path} не найден"
+
+#: src/prompts.py:296
+#, python-brace-format
+msgid "Imported {prompts} prompt(s) and {gens} generation(s) from {path} into {ws} ({tools})"
+msgstr "Импортировано промптов: {prompts} и генераций: {gens} из {path} в {ws} ({tools})"
+
+#: src/prompts.py:306
+#, python-brace-format
+msgid "{prog}: unknown command '{cmd}'"
+msgstr "{prog}: неизвестная команда '{cmd}'"
