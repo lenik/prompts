@@ -69,6 +69,9 @@ def _session_stamp(unix_ms: int | None) -> str:
 
 def _derive_session_title(records: list[PromptRecord]) -> str | None:
     for rec in records:
+        if rec.session_title and rec.session_title.strip():
+            return rec.session_title.strip()
+    for rec in records:
         trimmed = _trim_prompt_text(rec.text)
         first = trimmed.splitlines()[0].strip() if trimmed else ""
         if first:
@@ -341,6 +344,7 @@ def parse_session_markdown(content: str) -> SessionDocument:
                 source="markdown",
                 tool=item_meta.get("tool") or default_tool,
                 session_id=default_session,
+                session_title=title,
                 response="\n".join(response_lines) if response_lines else None,
                 done=done,
                 spend_ms=spend_ms,
@@ -478,14 +482,25 @@ def export_prompts_to_markdown(
     for sess in sessions:
         first = sess[0]
         stamp = _session_stamp(first.unix_ms)
+        sess_key = first.session_id or stamp
         candidate = target / f"{stamp}.md"
+
+        if first.session_id:
+            for existing_path, ex_doc in existing_docs.items():
+                if ex_doc.metadata.get("session") == first.session_id:
+                    candidate = existing_path
+                    break
 
         if candidate in existing_docs:
             ex_meta = existing_docs[candidate].metadata
             ex_tool = ex_meta.get("tool")
             ex_hash = ex_meta.get("workspace_hash")
-            if (ex_tool and ex_tool != first.tool) or (
-                ex_hash and first.workspace_hash and ex_hash != first.workspace_hash
+            ex_sess = ex_meta.get("session")
+            different_sess = bool(first.session_id and ex_sess and ex_sess != first.session_id and ex_sess != stamp)
+            if (
+                (ex_tool and ex_tool != first.tool)
+                or (ex_hash and first.workspace_hash and ex_hash != first.workspace_hash)
+                or different_sess
             ):
                 suffix = 2
                 while True:
@@ -494,7 +509,11 @@ def export_prompts_to_markdown(
                         candidate = alt
                         break
                     alt_meta = existing_docs[alt].metadata
-                    if alt_meta.get("tool") == first.tool and alt_meta.get("workspace_hash") == first.workspace_hash:
+                    if (
+                        alt_meta.get("tool") == first.tool
+                        and alt_meta.get("workspace_hash") == first.workspace_hash
+                        and (not first.session_id or alt_meta.get("session") == first.session_id)
+                    ):
                         candidate = alt
                         break
                     suffix += 1
@@ -507,7 +526,7 @@ def export_prompts_to_markdown(
                 meta["workspace"] = first.workspace_path
             if first.workspace_hash:
                 meta["workspace_hash"] = first.workspace_hash
-            meta["session"] = stamp
+            meta["session"] = sess_key
             doc = SessionDocument(
                 title=_derive_session_title(sess),
                 metadata=meta,

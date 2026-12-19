@@ -148,6 +148,7 @@ class PromptRecord:
     source: str = "cursor"
     tool: str = "cursor"
     session_id: str | None = None
+    session_title: str | None = None
     response: str | None = None
     done: bool = True
     spend_ms: int | None = None

@@ -45,10 +45,17 @@ def codex_has_workspace(codex_dir: Path, target_path: str) -> bool:
         try:
             con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True, timeout=5.0)
             try:
-                rows = con.execute("SELECT DISTINCT cwd FROM threads WHERE cwd IS NOT NULL").fetchall()
-                for (cwd,) in rows:
-                    if _paths_match(cwd, target_path):
-                        return True
+                rows = con.execute(
+                    "SELECT cwd, rollout_path FROM threads WHERE cwd IS NOT NULL"
+                ).fetchall()
+                for cwd, rollout_path in rows:
+                    if not _paths_match(cwd, target_path):
+                        continue
+                    if isinstance(rollout_path, str) and rollout_path:
+                        recs, saw_ext = _read_codex_rollout_prompts(Path(rollout_path), cwd, None)
+                        if not recs and saw_ext:
+                            continue
+                    return True
             finally:
                 con.close()
         except sqlite3.Error:
@@ -78,13 +85,15 @@ def _read_codex_rollout_prompts(
     rollout_path: Path,
     workspace_path: str | None,
     thread_id: str | None,
-) -> list[PromptRecord]:
+) -> tuple[list[PromptRecord], bool]:
     if not rollout_path.is_file():
-        return []
+        return [], False
     records: list[PromptRecord] = []
     active_rec: PromptRecord | None = None
     active_end_ms: int | None = None
     current_model: str | None = None
+    in_external_import = False
+    saw_external_import = False
 
     def _finalize_turn() -> None:
         nonlocal active_rec, active_end_ms
@@ -110,6 +119,28 @@ def _read_codex_rollout_prompts(
                 ev_type = obj.get("type")
                 payload = obj.get("payload")
                 if not isinstance(payload, dict):
+                    continue
+
+                if ev_type == "event_msg" and payload.get("type") == "task_started":
+                    turn_id = payload.get("turn_id")
+                    if isinstance(turn_id, str) and turn_id.startswith("external-import-"):
+                        _finalize_turn()
+                        in_external_import = True
+                        saw_external_import = True
+                    else:
+                        in_external_import = False
+                    continue
+
+                if ev_type == "event_msg" and payload.get("type") == "task_complete":
+                    if not in_external_import:
+                        cand_ms = _parse_timestamp_ms(payload.get("completed_at_ms")) or ts
+                        if cand_ms is not None and (active_end_ms is None or cand_ms > active_end_ms):
+                            active_end_ms = cand_ms
+                        _finalize_turn()
+                    in_external_import = False
+                    continue
+
+                if in_external_import:
                     continue
 
                 if ev_type == "turn_context":
@@ -159,12 +190,10 @@ def _read_codex_rollout_prompts(
                     cand_ms = _parse_timestamp_ms(payload.get("completed_at_ms")) or ts
                     if cand_ms is not None and (active_end_ms is None or cand_ms > active_end_ms):
                         active_end_ms = cand_ms
-                    if ev_type == "event_msg" and payload.get("type") == "task_complete":
-                        _finalize_turn()
         _finalize_turn()
     except OSError:
         pass
-    return records
+    return records, saw_external_import
 
 
 def _read_chatgpt_conversations(conv_path: Path) -> list[PromptRecord]:
@@ -179,6 +208,7 @@ def _read_chatgpt_conversations(conv_path: Path) -> list[PromptRecord]:
         if not isinstance(conv, dict):
             continue
         conv_id = conv.get("id") if isinstance(conv.get("id"), str) else None
+        conv_title = conv.get("title").strip() if isinstance(conv.get("title"), str) and conv.get("title").strip() else None
         mapping = conv.get("mapping")
         if not isinstance(mapping, dict):
             continue
@@ -233,6 +263,7 @@ def _read_chatgpt_conversations(conv_path: Path) -> list[PromptRecord]:
                     source="chatgpt-conversations",
                     tool="chatgpt",
                     session_id=conv_id,
+                    session_title=conv_title,
                     spend_ms=spend_ms,
                     model=model_name,
                 )
@@ -267,10 +298,10 @@ def read_chatgpt_prompts(
         for tid, rollout_path, created_at, cwd, first_msg in rows:
             if targets is not None and not any(_paths_match(cwd, t) for t in targets):
                 continue
-            rollout_records = (
+            rollout_records, saw_ext_import = (
                 _read_codex_rollout_prompts(Path(rollout_path), cwd, tid)
                 if isinstance(rollout_path, str) and rollout_path
-                else []
+                else ([], False)
             )
             if rollout_records:
                 for rec in rollout_records:
@@ -278,7 +309,7 @@ def read_chatgpt_prompts(
                     if key not in seen:
                         seen.add(key)
                         records.append(rec)
-            elif isinstance(first_msg, str) and first_msg.strip():
+            elif not saw_ext_import and isinstance(first_msg, str) and first_msg.strip():
                 key = (cwd, first_msg)
                 if key not in seen:
                     seen.add(key)

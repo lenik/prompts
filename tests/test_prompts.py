@@ -232,6 +232,127 @@ class PromptsTests(unittest.TestCase):
             self.assertEqual(by_tool["claude"].spend_ms, 15200)
             self.assertEqual(by_tool["claude"].model, "claude-opus-4")
 
+    def test_cursor_composer_sessions_split_and_codex_external_import_ignored(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp) / "home"
+            proj = str(Path(tmp) / "proj")
+            os.makedirs(proj, exist_ok=True)
+
+            _make_vscode_workspace(
+                home,
+                "Cursor",
+                "wshash-split",
+                proj,
+                generations=[
+                    {
+                        "unixMs": 1700000000000,
+                        "generationUUID": "g-s1",
+                        "type": "composer",
+                        "textDescription": "session one prompt",
+                    },
+                    {
+                        "unixMs": 1700000300000,
+                        "generationUUID": "g-s2",
+                        "type": "composer",
+                        "textDescription": "session two prompt",
+                    },
+                ],
+            )
+            global_dir = pc._user_config_base(home) / "Cursor" / "User" / "globalStorage"
+            global_dir.mkdir(parents=True, exist_ok=True)
+            gcon = sqlite3.connect(str(global_dir / "state.vscdb"))
+            gcon.execute(
+                "CREATE TABLE composerHeaders (composerId TEXT PRIMARY KEY, workspaceId TEXT, isSubagent INTEGER, value TEXT)"
+            )
+            gcon.execute("CREATE TABLE cursorDiskKV (key TEXT PRIMARY KEY, value BLOB)")
+            gcon.execute(
+                "INSERT INTO composerHeaders VALUES (?, ?, 0, ?)",
+                ("cid-s1", "wshash-split", json.dumps({"name": "Cursor prompt cache tool"})),
+            )
+            gcon.execute(
+                "INSERT INTO composerHeaders VALUES (?, ?, 0, ?)",
+                ("cid-s2", "wshash-split", json.dumps({"name": "Undefined underscore variable warning"})),
+            )
+            gcon.execute(
+                "INSERT INTO cursorDiskKV VALUES (?, ?)",
+                (
+                    "bubbleId:cid-s1:b1",
+                    json.dumps({"type": 1, "createdAt": "2023-11-14T22:13:20.000Z", "text": "session one prompt"}),
+                ),
+            )
+            gcon.execute(
+                "INSERT INTO cursorDiskKV VALUES (?, ?)",
+                (
+                    "bubbleId:cid-s2:b1",
+                    json.dumps({"type": 1, "createdAt": "2023-11-14T22:18:20.000Z", "text": "session two prompt"}),
+                ),
+            )
+            gcon.commit()
+            gcon.close()
+
+            # Codex thread containing ONLY external-import-turn-* should be ignored
+            codex_dir = home / ".codex"
+            codex_dir.mkdir(parents=True, exist_ok=True)
+            rollout = codex_dir / "rollout-ext.jsonl"
+            rollout.write_text(
+                "\n".join(
+                    [
+                        json.dumps(
+                            {
+                                "timestamp": "2026-12-19T11:44:17.020Z",
+                                "type": "event_msg",
+                                "payload": {"type": "task_started", "turn_id": "external-import-turn-1"},
+                            }
+                        ),
+                        json.dumps(
+                            {
+                                "timestamp": "2026-12-19T11:44:17.020Z",
+                                "type": "event_msg",
+                                "payload": {"type": "user_message", "message": "mirrored cursor prompt"},
+                            }
+                        ),
+                        json.dumps(
+                            {
+                                "timestamp": "2026-12-19T11:44:17.020Z",
+                                "type": "event_msg",
+                                "payload": {"type": "task_complete", "turn_id": "external-import-turn-1"},
+                            }
+                        ),
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            ccon = sqlite3.connect(str(codex_dir / "state_5.sqlite"))
+            ccon.execute(
+                "CREATE TABLE threads (id TEXT PRIMARY KEY, rollout_path TEXT, created_at INTEGER, cwd TEXT, first_user_message TEXT)"
+            )
+            ccon.execute(
+                "INSERT INTO threads VALUES (?, ?, ?, ?, ?)",
+                ("t-ext", str(rollout), 1700000000, proj, "mirrored cursor prompt"),
+            )
+            ccon.commit()
+            ccon.close()
+
+            detected = pc.detect_tools_for_workspace(workspace_path=proj, home=home)
+            self.assertEqual(detected, ["cursor"])
+
+            records = pc.collect_prompts(workspace_path=proj, home=home)
+            self.assertEqual(len(records), 2)
+            vibe_dir = Path(tmp) / "vibe_out"
+            inserted, _skipped, written = pc.export_prompts_to_markdown(records, vibe_dir)
+            self.assertEqual(inserted, 2)
+            self.assertEqual(len(written), 2)
+
+            titles = sorted(
+                pc.parse_session_markdown(p.read_text(encoding="utf-8")).title or ""
+                for p in written
+            )
+            self.assertEqual(
+                titles,
+                ["Cursor prompt cache tool", "Undefined underscore variable warning"],
+            )
+
     def test_auto_detect_multiple_tools(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             home = Path(tmp) / "home"

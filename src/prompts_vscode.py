@@ -83,6 +83,11 @@ def _read_vscode_chat_sessions(ws: WorkspaceInfo) -> list[PromptRecord]:
             continue
         base_ts = _parse_timestamp_ms(data.get("creationDate"))
         session_id = data.get("sessionId") if isinstance(data.get("sessionId"), str) else jf.stem
+        session_title = (
+            data.get("customTitle")
+            if isinstance(data.get("customTitle"), str) and data.get("customTitle").strip()
+            else (data.get("title") if isinstance(data.get("title"), str) and data.get("title").strip() else None)
+        )
         for req in requests:
             if not isinstance(req, dict):
                 continue
@@ -121,6 +126,7 @@ def _read_vscode_chat_sessions(ws: WorkspaceInfo) -> list[PromptRecord]:
                     source="chatSessions",
                     tool=ws.tool,
                     session_id=session_id,
+                    session_title=session_title,
                     spend_ms=spend_ms,
                     model=model_name,
                 )
@@ -158,9 +164,7 @@ def _read_cursor_global_turn_meta(
     ws: WorkspaceInfo,
     composer_ids: list[str],
 ) -> list[dict[str, Any]]:
-    """Extract per-turn spend_ms and model from Cursor's globalStorage/state.vscdb."""
-    if not composer_ids:
-        return []
+    """Extract per-turn session_id, session_title, spend_ms, and model from Cursor's globalStorage."""
     global_db = ws.storage_dir.parent.parent / "globalStorage" / "state.vscdb"
     if not global_db.is_file():
         return []
@@ -169,12 +173,68 @@ def _read_cursor_global_turn_meta(
     try:
         con = sqlite3.connect(f"file:{global_db}?mode=ro", uri=True, timeout=2.0)
         try:
-            has_table = con.execute(
-                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='cursorDiskKV'"
-            ).fetchone()
-            if not has_table:
+            tables = {
+                row[0]
+                for row in con.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+            }
+            if "cursorDiskKV" not in tables:
                 return []
+
+            composer_titles: dict[str, str | None] = {}
+            ordered_cids: list[str] = []
+
+            def _register_cid(cid: str, title: str | None = None) -> None:
+                if not cid:
+                    return
+                if cid not in composer_titles:
+                    ordered_cids.append(cid)
+                    composer_titles[cid] = title
+                elif title and not composer_titles[cid]:
+                    composer_titles[cid] = title
+
+            if "composerHeaders" in tables and ws.workspace_hash:
+                hrows = con.execute(
+                    "SELECT composerId, value FROM composerHeaders "
+                    "WHERE workspaceId = ? AND (isSubagent IS NULL OR isSubagent = 0)",
+                    (ws.workspace_hash,),
+                ).fetchall()
+                for cid, raw_val in hrows:
+                    if not isinstance(cid, str) or not cid:
+                        continue
+                    title: str | None = None
+                    if raw_val:
+                        if isinstance(raw_val, bytes):
+                            raw_val = raw_val.decode("utf-8", errors="replace")
+                        try:
+                            hd = json.loads(raw_val)
+                            if isinstance(hd, dict) and isinstance(hd.get("name"), str) and hd["name"].strip():
+                                title = hd["name"].strip()
+                        except (json.JSONDecodeError, TypeError):
+                            pass
+                    _register_cid(cid, title)
+
             for cid in composer_ids:
+                _register_cid(cid)
+
+            if not ordered_cids:
+                return []
+
+            for cid in ordered_cids:
+                title = composer_titles.get(cid)
+                if not title:
+                    crow = con.execute(
+                        "SELECT value FROM cursorDiskKV WHERE key = ?",
+                        (f"composerData:{cid}",),
+                    ).fetchone()
+                    if crow and crow[0] is not None:
+                        craw = crow[0].decode("utf-8", errors="replace") if isinstance(crow[0], bytes) else crow[0]
+                        try:
+                            cdata = json.loads(craw)
+                            if isinstance(cdata, dict) and isinstance(cdata.get("name"), str) and cdata["name"].strip():
+                                title = cdata["name"].strip()
+                        except (json.JSONDecodeError, TypeError):
+                            pass
+
                 # Primary-key prefix range avoids full-table scan on large global DBs
                 rows = con.execute(
                     "SELECT value FROM cursorDiskKV WHERE key >= ? AND key < ?",
@@ -217,6 +277,8 @@ def _read_cursor_global_turn_meta(
                                 "start_ms": ts,
                                 "end_ms": ts,
                                 "model": model_name,
+                                "session_id": cid,
+                                "session_title": title,
                             }
                             turns.append(cur)
                         else:
@@ -266,6 +328,10 @@ def _enrich_records_with_turn_meta(
             rec.spend_ms = spend_ms
         if rec.model is None and best.get("model"):
             rec.model = best["model"]
+        if rec.session_id is None and best.get("session_id"):
+            rec.session_id = best["session_id"]
+        if rec.session_title is None and best.get("session_title"):
+            rec.session_title = best["session_title"]
 
 
 def _extract_extra_itemtable_prompts(con: sqlite3.Connection, ws: WorkspaceInfo) -> list[PromptRecord]:
@@ -422,7 +488,7 @@ def read_vscode_workspace_prompts(ws: WorkspaceInfo) -> list[PromptRecord]:
             records.append(rec)
 
     composer_ids = _extract_composer_ids(composer_data)
-    if composer_ids and records:
+    if records:
         _enrich_records_with_turn_meta(records, _read_cursor_global_turn_meta(ws, composer_ids))
 
     records.sort(key=lambda r: (r.unix_ms is None, r.unix_ms or 0))
