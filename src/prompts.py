@@ -17,7 +17,6 @@ for _cand in (
     os.environ.get("PROMPTS_LIBDIR"),
     str(_self_dir),
     str(_self_dir.parent / "share" / "prompts"),
-    "/usr/share/prompts",
 ):
     if _cand and os.path.isdir(_cand) and _cand not in sys.path:
         sys.path.append(_cand)

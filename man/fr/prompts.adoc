@@ -1,0 +1,113 @@
+= prompts(1)
+Lenik <prompts@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: Commandes utilisateur
+:mansource: prompts
+:man-linkstyle: blue R <>
+:nofooter:
+
+== Nom
+
+prompts - lire et écrire les caches d'outils IA pour les prompts utilisateur
+
+== Synopsis
+
+*prompts* [_OPTION_]... [_COMMANDE_] [_ARG_]...
+
+== Description
+
+*prompts* détecte automatiquement et lit/écrit les caches locaux d'espaces de travail des outils de programmation IA pris en charge pour lister, rechercher, exporter et importer l'historique des prompts utilisateur.
+
+Outils pris en charge :
+
+* *cursor* (Cursor / Grok Build)
+* *windsurf* (Windsurf / Devin)
+* *antigravity* (Antigravity)
+* *chatgpt* (ChatGPT / Codex)
+
+Lorsque des répertoires de projet sont déplacés ou renommés, les outils créent de nouvelles entrées de stockage et l'historique précédent devient plus difficile à retrouver. *prompts* enregistre ces prompts dans des fichiers de session Markdown adaptés aux gestionnaires de versions sous `.vibe/` (par défaut : `.vibe/<session-timestamp>.md`) et peut les restaurer dans les caches détectés.
+
+== Format Markdown
+
+Chaque fichier de session contient un titre optionnel `## titre`, des métadonnées clé-valeur (`tool`, `workspace`, `workspace_hash`, `session`) et les prompts sous forme de tâches Markdown :
+
+----
+## titre de session optionnel
+
+tool: cursor
+workspace: /chemin/vers/projet
+session: 2026-12-19_19-02-50
+
+- [x] première ligne du prompt { at 2026-12-19 19:02:50 }
+    lignes suivantes
+    indentées
+
+    > réponse
+    > (optionnelle)
+----
+
+Les préfixes `- [x]` et `> [x]` sont tous deux acceptés lors de l'importation.
+
+== Commandes
+
+*list*::
+  Lister les prompts des caches d'outils détectés pour l'espace de travail cible (ou tous les espaces de travail avec *-a, --all*).
+
+*find* _PATTERN_::
+  Rechercher des prompts dans les caches détectés à l'aide d'une expression régulière (insensible à la casse par défaut). Recherche dans tous les espaces de travail sauf si *-d, --workspace* est fourni.
+
+*import* [_PATH_]::
+  Importer des prompts depuis un fichier Markdown ou un répertoire de sessions (par défaut : `.vibe`) dans les caches détectés pour l'espace de travail cible.
+
+*export* [_PATH_]::
+  Exporter les prompts des caches détectés vers des fichiers de session Markdown (commande par défaut ; répertoire par défaut : `.vibe`, écrit `.vibe/<session-timestamp>.md`).
+
+== Options
+
+*-a, --all*::
+  Inclure tous les espaces de travail dans les caches d'outils détectés.
+
+*-d, --workspace* _DIR_::
+  Répertoire de l'espace de travail cible (par défaut : répertoire courant).
+
+*-t, --tool* _TOOL_::
+  Filtrer par outil (`cursor`, `windsurf`, `antigravity`, `chatgpt`, ou alias tels que `grok-build`, `devin`, `codex`). Par défaut : détection automatique.
+
+*--json*::
+  Afficher les résultats au format JSON (pour *list* et *find*).
+
+*-s, --case-sensitive*::
+  Activer la sensibilité à la casse pour *find*.
+
+*-v, --verbose*::
+  Répéter pour une journalisation plus détaillée.
+
+*-q, --quiet*::
+  Supprimer les sorties hors erreurs.
+
+*-h, --help*::
+  Afficher un résumé d'utilisation et quitter avec succès.
+
+*--version*::
+  Afficher les informations de version et de licence et quitter avec succès.
+
+== Code de retour
+
+*0*::
+  Succès.
+
+*1*::
+  Une erreur s'est produite (options invalides, fichier introuvable ou cache d'espace de travail introuvable).
+
+== Auteur
+
+Écrit par {project-author} <{project-email}>.
+
+== Droits d'auteur
+
+Droits d'auteur (C) {project-year}.
+Licence AGPL-3.0-or-later.
+Ceci est un logiciel libre : vous êtes libre de le modifier et de le redistribuer selon les termes de la GNU Affero General Public License.
+Aucune GARANTIE n'est fournie, dans la mesure permise par la loi.
+Consultez le fichier LICENSE pour le texte intégral, incluant les clauses supplémentaires s'opposant à l'exploitation et à l'hégémonie de l'IA et rejetant les licences MIT irréfléchies et BSD politiquement naïves.

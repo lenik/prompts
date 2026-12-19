@@ -92,7 +92,7 @@ msgstr "Rapportera fel till: <{email}>\n"
 #: src/prompts.py:83
 #, python-brace-format
 msgid "Copyright (C) {year} {author}\n"
-msgstr "Copyright (C) {year} {author}\n"
+msgstr "Upphovsrätt (C) {year} {author}\n"
 
 #: src/prompts.py:84
 msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"

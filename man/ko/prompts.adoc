@@ -1,0 +1,113 @@
+= prompts(1)
+Lenik <prompts@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: 사용자 명령
+:mansource: prompts
+:man-linkstyle: blue R <>
+:nofooter:
+
+== 이름
+
+prompts - AI 도구 캐시에서 사용자 프롬프트 읽기 및 쓰기
+
+== 개요
+
+*prompts* [_옵션_]... [_명령_] [_인수_]...
+
+== 설명
+
+*prompts* 는 지원하는 AI 코딩 도구의 로컬 작업 영역 캐시를 자동으로 감지하여 사용자 프롬프트 기록을 나열, 검색, 내보내기 및 가져오기합니다.
+
+지원 도구:
+
+* *cursor* (Cursor / Grok Build)
+* *windsurf* (Windsurf / Devin)
+* *antigravity* (Antigravity)
+* *chatgpt* (ChatGPT / Codex)
+
+프로젝트 디렉터리를 이동하거나 이름을 바꾸면 도구가 새 작업 영역 캐시를 생성하여 이전 프롬프트 기록을 찾기 어려워집니다. *prompts* 는 이러한 프롬프트를 버전 관리에 적합한 Markdown 세션 파일(기본값: `.vibe/<session-timestamp>.md`)로 저장하고 감지된 도구 캐시로 복원할 수 있습니다.
+
+== Markdown 형식
+
+각 세션 파일은 선택적 `## 제목`, 키-값 메타데이터(`tool`, `workspace`, `workspace_hash`, `session`), 그리고 Markdown 작업 항목으로 기록된 프롬프트를 포함합니다:
+
+----
+## 선택적 세션 제목
+
+tool: cursor
+workspace: /path/to/project
+session: 2026-12-19_19-02-50
+
+- [x] 프롬프트 첫 줄 { at 2026-12-19 19:02:50 }
+    나머지 줄
+    들여쓰기
+
+    > 응답
+    > (선택 사항)
+----
+
+가져오기 시 `- [x]` 와 `> [x]` 접두사를 모두 지원합니다.
+
+== 명령
+
+*list*::
+  대상 작업 영역에서 감지된 도구 캐시의 프롬프트를 나열합니다(*-a, --all* 지정 시 모든 작업 영역 포함).
+
+*find* _PATTERN_::
+  감지된 도구 캐시에서 정규식으로 프롬프트를 검색합니다(기본값: 대소문자 구분 안 함). *-d, --workspace* 를 지정하지 않으면 모든 작업 영역을 검색합니다.
+
+*import* [_PATH_]::
+  Markdown 파일 또는 세션 디렉터리(기본값: `.vibe`)에서 프롬프트를 읽어 대상 작업 영역의 감지된 도구 캐시로 가져옵니다.
+
+*export* [_PATH_]::
+  감지된 도구 캐시의 프롬프트를 Markdown 세션 파일로 내보냅니다(기본 명령; 기본 디렉터리: `.vibe`, `.vibe/<session-timestamp>.md` 에 저장).
+
+== 옵션
+
+*-a, --all*::
+  감지된 도구 캐시의 모든 작업 영역을 포함합니다.
+
+*-d, --workspace* _DIR_::
+  대상 작업 영역 디렉터리(기본값: 현재 디렉터리).
+
+*-t, --tool* _TOOL_::
+  도구별로 필터링합니다(`cursor`, `windsurf`, `antigravity`, `chatgpt` 또는 `grok-build`, `devin`, `codex` 같은 별칭). 기본값: 작업 영역의 모든 도구 자동 감지.
+
+*--json*::
+  결과를 JSON 형식으로 출력합니다(*list* 및 *find* 용).
+
+*-s, --case-sensitive*::
+  *find* 검색 시 대소문자를 구분합니다.
+
+*-v, --verbose*::
+  반복 지정 시 더 자세한 로그를 출력합니다.
+
+*-q, --quiet*::
+  오류 외 출력을 억제합니다.
+
+*-h, --help*::
+  사용법 요약을 출력하고 종료합니다.
+
+*--version*::
+  버전 및 라이선스 정보를 출력하고 종료합니다.
+
+== 종료 상태
+
+*0*::
+  성공.
+
+*1*::
+  오류 발생(잘못된 옵션, 누락된 파일 또는 작업 영역 캐시를 찾을 수 없음).
+
+== 작성자
+
+{project-author} <{project-email}> 작성.
+
+== 저작권
+
+저작권 (C) {project-year}.
+라이선스 AGPL-3.0-or-later.
+이 프로그램은 자유 소프트웨어이며 GNU Affero 일반 공중 사용 허가서 조건에 따라 자유롭게 수정하고 재배포할 수 있습니다.
+법이 허용하는 범위 내에서 어떠한 보증도 제공하지 않습니다.
+AI 착취 및 AI 패권에 반대하고 무분별한 MIT식 라이선스와 정치적으로 순진한 BSD식 라이선스를 거부하는 추가 조항을 포함한 전체 라이선스 본문은 LICENSE 파일을 참조하십시오.

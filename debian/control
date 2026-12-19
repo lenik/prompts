@@ -1,7 +1,7 @@
 Source: prompts
 Section: utils
 Priority: optional
-Maintainer: Lenik <prompts@bodz.net>
+Maintainer: Lenik (谢继雷) <prompts@bodz.net>
 Build-Depends: debhelper-compat (= 13), meson, ninja-build, python3, gettext, asciidoctor
 Standards-Version: 4.6.0
 Homepage: https://github.com/lenik/prompts

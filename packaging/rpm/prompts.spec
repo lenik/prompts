@@ -3,10 +3,12 @@
 # srcversion is the unsanitized Meson/git version and names the tarball.
 %{!?version:%global version 0.0.0}
 %{!?srcversion:%global srcversion %{version}}
+%global debug_package %{nil}
 
 Name:           prompts
 Version:        %{version}
 Release:        1%{?dist}
+BuildArch:      noarch
 Summary:        Read and write AI tool caches for user prompts
 
 License:        AGPL-3.0-or-later
@@ -47,9 +49,10 @@ meson install -C build --destdir=%{buildroot}
 
 %files
 %{_bindir}/prompts
-%{_datadir}/%{name}/prompts_commons.py
+%{_datadir}/prompts/
 %{_datadir}/bash-completion/completions/prompts
 %{_mandir}/man1/prompts.1*
+%{_mandir}/*/man1/prompts.1*
 %{_datadir}/doc/%{name}/
 %{_datadir}/locale/*/LC_MESSAGES/prompts.mo
 

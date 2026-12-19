@@ -1,0 +1,113 @@
+= prompts(1)
+Lenik <prompts@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: 用户命令
+:mansource: prompts
+:man-linkstyle: blue R <>
+:nofooter:
+
+== 名称
+
+prompts - 读取和写入 AI 工具缓存中的用户提示词
+
+== 概要
+
+*prompts* [_选项_]... [_命令_] [_参数_]...
+
+== 描述
+
+*prompts* 会自动检测并读写受支持的 AI 编程工具的本地工作区缓存，用于列出、搜索、导出和导入用户历史提示词。
+
+支持的工具：
+
+* *cursor*（Cursor / Grok Build）
+* *windsurf*（Windsurf / Devin）
+* *antigravity*（Antigravity）
+* *chatgpt*（ChatGPT / Codex）
+
+当项目目录被移动或重命名时，工具会创建新的工作区存储目录，导致历史提示词难以找回。*prompts* 将这些提示词保存为适合版本控制的 Markdown 会话文件（默认：`.vibe/<session-timestamp>.md`），并支持重新导入回检测到的工具缓存中。
+
+== Markdown 格式
+
+每个会话文件包含可选的 `## 标题`、键值元数据（`tool`、`workspace`、`workspace_hash`、`session`），以及以 Markdown 任务项格式记录的提示词：
+
+----
+## 可选会话标题
+
+tool: cursor
+workspace: /path/to/project
+session: 2026-12-19_19-02-50
+
+- [x] 提示词首行 { at 2026-12-19 19:02:50 }
+    其余各行
+    缩进对齐
+
+    > 回复内容
+    > （可选）
+----
+
+导入时同时接受 `- [x]` 与 `> [x]` 两种任务项前缀。
+
+== 命令
+
+*list*::
+  列出目标工作区检测到的工具缓存中的提示词（配合 *-a, --all* 可列出所有工作区）。
+
+*find* _PATTERN_::
+  使用正则表达式搜索检测到的工具缓存中的提示词（默认不区分大小写）。除非指定 *-d, --workspace*，否则默认搜索所有工作区。
+
+*import* [_PATH_]::
+  从 Markdown 文件或会话目录（默认：`.vibe`）导入提示词到目标工作区检测到的工具缓存中。
+
+*export* [_PATH_]::
+  将检测到的工具缓存中的提示词导出为 Markdown 会话文件（默认命令；默认目录：`.vibe`，写入 `.vibe/<session-timestamp>.md`）。
+
+== 选项
+
+*-a, --all*::
+  包含检测到的工具缓存中的所有工作区。
+
+*-d, --workspace* _DIR_::
+  指定目标工作区目录（默认：当前工作目录）。
+
+*-t, --tool* _TOOL_::
+  按工具筛选（`cursor`、`windsurf`、`antigravity`、`chatgpt`，或别名 `grok-build`、`devin`、`codex`）。默认：为工作区自动检测所有工具。
+
+*--json*::
+  以 JSON 格式输出结果（用于 *list* 和 *find*）。
+
+*-s, --case-sensitive*::
+  为 *find* 启用区分大小写匹配。
+
+*-v, --verbose*::
+  重复使用以输出更详细的日志。
+
+*-q, --quiet*::
+  抑制非错误输出。
+
+*-h, --help*::
+  显示用法摘要并正常退出。
+
+*--version*::
+  显示版本与许可证信息并正常退出。
+
+== 退出状态
+
+*0*::
+  成功。
+
+*1*::
+  发生错误（无效选项、文件缺失或未找到工作区缓存）。
+
+== 作者
+
+由 {project-author} <{project-email}> 编写。
+
+== 版权
+
+版权所有 (C) {project-year}。
+采用 AGPL-3.0-or-later 许可。
+这是自由软件：你可以按照 GNU Affero 通用公共许可证的条款自由修改和重新分发。
+在法律允许范围内不提供任何担保。
+完整许可文本见发行包中的 LICENSE 文件，其中包含反对 AI 剥削与 AI 霸权、反对无脑 MIT 式许可证及政治愚蠢 BSD 式许可证的补充条款。

@@ -1,0 +1,113 @@
+= prompts(1)
+Lenik <prompts@bodz.net>
+v{project-version}, {project-year}
+:doctype: manpage
+:manmanual: Benutzerbefehle
+:mansource: prompts
+:man-linkstyle: blue R <>
+:nofooter:
+
+== Name
+
+prompts - KI-Werkzeug-Caches für Benutzer-Prompts lesen und schreiben
+
+== Übersicht
+
+*prompts* [_OPTION_]... [_BEFEHL_] [_ARGUMENT_]...
+
+== Beschreibung
+
+*prompts* erkennt automatisch lokale Arbeitsbereich-Caches unterstützter KI-Programmierwerkzeuge und liest oder schreibt sie, um den Verlauf der Benutzer-Prompts aufzulisten, zu durchsuchen, zu exportieren und zu importieren.
+
+Unterstützte Werkzeuge:
+
+* *cursor* (Cursor / Grok Build)
+* *windsurf* (Windsurf / Devin)
+* *antigravity* (Antigravity)
+* *chatgpt* (ChatGPT / Codex)
+
+Wenn Projektverzeichnisse verschoben oder umbenannt werden, legen Werkzeuge neue Arbeitsbereich-Caches an, wodurch frühere Prompts schwerer auffindbar werden. *prompts* speichert diese Prompts in VCS-freundlichen Markdown-Sitzungsdateien unter `.vibe/` (Standard: `.vibe/<session-timestamp>.md`) und kann sie in erkannte Werkzeug-Caches zurückspielen.
+
+== Markdown-Format
+
+Jede Sitzungsdatei enthält eine optionale Überschrift `## Titel`, Schlüssel-Wert-Metadaten (`tool`, `workspace`, `workspace_hash`, `session`) sowie Prompts als Markdown-Aufgabenpunkte:
+
+----
+## optionaler Sitzungstitel
+
+tool: cursor
+workspace: /pfad/zum/projekt
+session: 2026-12-19_19-02-50
+
+- [x] erste Zeile des Prompts { at 2026-12-19 19:02:50 }
+    weitere Zeilen
+    eingerückt
+
+    > Antwort
+    > (optional)
+----
+
+Beim Import werden sowohl `- [x]` als auch `> [x]` als Präfix akzeptiert.
+
+== Befehle
+
+*list*::
+  Prompts aus erkannten Werkzeug-Caches für den Ziel-Arbeitsbereich auflisten (oder alle Arbeitsbereiche mit *-a, --all*).
+
+*find* _PATTERN_::
+  Prompts in erkannten Werkzeug-Caches mittels regulärem Ausdruck durchsuchen (standardmäßig ohne Beachtung der Groß-/Kleinschreibung). Durchsucht alle Arbeitsbereiche, sofern *-d, --workspace* nicht angegeben ist.
+
+*import* [_PATH_]::
+  Prompts aus einer Markdown-Datei oder einem Sitzungsverzeichnis (Standard: `.vibe`) in die erkannten Werkzeug-Caches des Ziel-Arbeitsbereichs importieren.
+
+*export* [_PATH_]::
+  Prompts aus erkannten Werkzeug-Caches in Markdown-Sitzungsdateien exportieren (Standardbefehl; Standardverzeichnis: `.vibe`, schreibt `.vibe/<session-timestamp>.md`).
+
+== Optionen
+
+*-a, --all*::
+  Alle Arbeitsbereiche in erkannten Werkzeug-Caches einschließen.
+
+*-d, --workspace* _DIR_::
+  Ziel-Arbeitsbereichsverzeichnis (Standard: aktuelles Arbeitsverzeichnis).
+
+*-t, --tool* _TOOL_::
+  Nach Werkzeug filtern (`cursor`, `windsurf`, `antigravity`, `chatgpt` oder Aliase wie `grok-build`, `devin`, `codex`). Standard: automatische Erkennung aller Werkzeuge für den Arbeitsbereich.
+
+*--json*::
+  Ergebnisse als JSON ausgeben (für *list* und *find*).
+
+*-s, --case-sensitive*::
+  Groß-/Kleinschreibung bei *find* beachten.
+
+*-v, --verbose*::
+  Für ausführlichere Protokollierung wiederholen.
+
+*-q, --quiet*::
+  Nicht-Fehlerausgaben unterdrücken.
+
+*-h, --help*::
+  Eine Hilfsübersicht anzeigen und erfolgreich beenden.
+
+*--version*::
+  Versions- und Lizenzinformationen anzeigen und erfolgreich beenden.
+
+== Exit-Status
+
+*0*::
+  Erfolg.
+
+*1*::
+  Es ist ein Fehler aufgetreten (ungültige Optionen, fehlende Datei oder kein Arbeitsbereich-Cache gefunden).
+
+== Autor
+
+Geschrieben von {project-author} <{project-email}>.
+
+== Urheberrecht
+
+Urheberrecht (C) {project-year}.
+Lizenz AGPL-3.0-or-later.
+Dies ist freie Software: Sie dürfen sie unter den Bedingungen der GNU Affero General Public License frei verändern und weitergeben.
+Es besteht KEINE GARANTIE, soweit gesetzlich zulässig.
+Den vollständigen Lizenztext einschließlich der Zusatzbedingungen gegen KI-Ausbeutung und KI-Hegemonie sowie gegen gedankenlose MIT- und politisch naive BSD-Lizenzierung finden Sie in der Datei LICENSE.

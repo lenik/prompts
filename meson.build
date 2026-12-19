@@ -57,15 +57,17 @@ prompts_exe = custom_target(
 # Note (for zfr template too): only the CLI executable should go into bindir;
 # helper modules belong in pkgdatadir (or Python site-packages), never bindir,
 # and should be scoped by project name rather than a bare commons.py.
-prompts_commons_mod = custom_target(
-    'prompts_commons',
-    input: 'src/prompts_commons.py',
-    output: 'prompts_commons.py',
-    command: ['cp', '@INPUT@', '@OUTPUT@'],
-    build_by_default: true,
-    install: true,
-    install_dir: pkgdatadir,
-)
+foreach mod : ['prompts_commons', 'prompts_cache', 'prompts_chatgpt', 'prompts_markdown']
+    custom_target(
+        mod,
+        input: 'src/' + mod + '.py',
+        output: mod + '.py',
+        command: ['cp', '@INPUT@', '@OUTPUT@'],
+        build_by_default: true,
+        install: true,
+        install_dir: pkgdatadir,
+    )
+endforeach
 
 install_data(
     'prompts.bash',
@@ -100,6 +102,8 @@ custom_target(
     install: true,
     install_dir: mandir / 'man1',
 )
+
+subdir('man')
 
 test(
     'python-unit',

@@ -1,2 +1,5 @@
 src/prompts.py
 src/prompts_commons.py
+src/prompts_cache.py
+src/prompts_chatgpt.py
+src/prompts_markdown.py
