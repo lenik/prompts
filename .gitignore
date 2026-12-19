@@ -3,6 +3,7 @@
 **/debian/*.after
 **/debian/*.before
 **/debian/*.ex
+**/debian/prompts/
 **/m4/libtool.m4
 **/m4/lt*.m4
 **/po/*.gmo
