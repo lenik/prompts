@@ -20,7 +20,8 @@ from urllib.parse import unquote, urlparse
 import uuid
 
 TEXT_DOMAIN = "prompts"
-DEFAULT_DB_PATH = ".vibe/prompts.db"
+DEFAULT_STORE_DIR = ".vibe"
+SESSION_GAP_MS = 2 * 60 * 60 * 1000  # 2 hours
 
 SUPPORTED_TOOLS = ("cursor", "windsurf", "antigravity", "chatgpt")
 
@@ -44,6 +45,13 @@ VSCODE_TOOL_APP_DIRS: dict[str, tuple[str, ...]] = {
     "windsurf": ("Windsurf", "Devin"),
     "antigravity": ("Antigravity",),
 }
+
+_TASK_ITEM_RE = re.compile(r"^(?:[-*]|>)\s+\[([ xX])\]\s?(.*)$")
+_META_COMMENT_RE = re.compile(r"\s*<!--\s*(.*?)\s*-->\s*$")
+_AT_TIMESTAMP_RE = re.compile(
+    r"\s*\{\s*at\s+(\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)\s*\}\s*$"
+)
+_KV_LINE_RE = re.compile(r"^(?:-\s+)?([A-Za-z_][A-Za-z0-9_-]*):\s*(.*)$")
 
 
 def init_i18n(argv0: str) -> gettext.NullTranslations:
@@ -106,6 +114,9 @@ class PromptRecord:
     workspace_hash: str | None = None
     source: str = "cursor"
     tool: str = "cursor"
+    session_id: str | None = None
+    response: str | None = None
+    done: bool = True
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -115,6 +126,13 @@ class PromptRecord:
             return "---- -- -- --:--:--"
         dt = datetime.fromtimestamp(self.unix_ms / 1000.0)
         return dt.strftime("%Y-%m-%d %H:%M:%S")
+
+
+@dataclass
+class SessionDocument:
+    title: str | None
+    metadata: dict[str, str]
+    records: list[PromptRecord]
 
 
 def parse_workspace_uri(uri: str) -> str:
@@ -281,11 +299,17 @@ def _parse_timestamp_ms(val: Any) -> int | None:
             return int(val * 1000)
         return None
     if isinstance(val, str) and val:
+        s = val.strip()
         try:
-            iso = val.replace("Z", "+00:00")
+            iso = s.replace("Z", "+00:00")
             return int(datetime.fromisoformat(iso).timestamp() * 1000)
         except ValueError:
-            return None
+            pass
+        for fmt in ("%Y-%m-%d %H:%M:%S.%f", "%Y-%m-%d %H:%M:%S"):
+            try:
+                return int(datetime.strptime(s, fmt).timestamp() * 1000)
+            except ValueError:
+                pass
     return None
 
 
@@ -305,6 +329,7 @@ def _read_vscode_chat_sessions(ws: WorkspaceInfo) -> list[PromptRecord]:
         if not isinstance(requests, list):
             continue
         base_ts = _parse_timestamp_ms(data.get("creationDate"))
+        session_id = data.get("sessionId") if isinstance(data.get("sessionId"), str) else jf.stem
         for req in requests:
             if not isinstance(req, dict):
                 continue
@@ -329,6 +354,7 @@ def _read_vscode_chat_sessions(ws: WorkspaceInfo) -> list[PromptRecord]:
                     workspace_hash=ws.workspace_hash,
                     source="chatSessions",
                     tool=ws.tool,
+                    session_id=session_id,
                 )
             )
     return records
@@ -516,6 +542,7 @@ def _read_codex_rollout_prompts(
                             workspace_hash="codex",
                             source="codex-rollout",
                             tool="chatgpt",
+                            session_id=thread_id,
                         )
                     )
     except OSError:
@@ -534,6 +561,7 @@ def _read_chatgpt_conversations(conv_path: Path) -> list[PromptRecord]:
     for conv in data:
         if not isinstance(conv, dict):
             continue
+        conv_id = conv.get("id") if isinstance(conv.get("id"), str) else None
         mapping = conv.get("mapping")
         if not isinstance(mapping, dict):
             continue
@@ -567,6 +595,7 @@ def _read_chatgpt_conversations(conv_path: Path) -> list[PromptRecord]:
                     workspace_hash="chatgpt-desktop",
                     source="chatgpt-conversations",
                     tool="chatgpt",
+                    session_id=conv_id,
                 )
             )
     return records
@@ -622,6 +651,7 @@ def _read_chatgpt_prompts(ws: WorkspaceInfo) -> list[PromptRecord]:
                             workspace_hash="codex",
                             source="codex-state",
                             tool="chatgpt",
+                            session_id=tid,
                         )
                     )
 
@@ -662,6 +692,7 @@ def _read_chatgpt_prompts(ws: WorkspaceInfo) -> list[PromptRecord]:
                             workspace_hash="codex",
                             source="codex-history",
                             tool="chatgpt",
+                            session_id=sid,
                         )
                     )
         except OSError:
@@ -709,124 +740,411 @@ def search_prompts(
     return [r for r in records if rx.search(r.text)]
 
 
-def init_prompts_db(con: sqlite3.Connection) -> None:
-    con.execute(
-        """
-        CREATE TABLE IF NOT EXISTS prompts (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            tool TEXT,
-            generation_uuid TEXT,
-            unix_ms INTEGER,
-            prompt_type TEXT,
-            command_type INTEGER,
-            text TEXT NOT NULL,
-            workspace_path TEXT,
-            workspace_hash TEXT,
-            source TEXT,
-            exported_at INTEGER NOT NULL
-        )
-        """
-    )
-    cols = {row[1] for row in con.execute("PRAGMA table_info(prompts)").fetchall()}
-    if "tool" not in cols:
-        con.execute("ALTER TABLE prompts ADD COLUMN tool TEXT")
-    con.execute("CREATE INDEX IF NOT EXISTS idx_prompts_unix_ms ON prompts(unix_ms)")
-    con.execute("CREATE INDEX IF NOT EXISTS idx_prompts_workspace ON prompts(workspace_path)")
-    con.execute("CREATE INDEX IF NOT EXISTS idx_prompts_uuid ON prompts(generation_uuid)")
-    con.execute("CREATE INDEX IF NOT EXISTS idx_prompts_tool ON prompts(tool)")
+# ---------------------------------------------------------------------------
+# Markdown session serialization / parsing (.vibe/<session-timestamp>.md)
+# ---------------------------------------------------------------------------
 
 
-def export_prompts_to_db(records: Iterable[PromptRecord], db_path: Path) -> tuple[int, int]:
-    if db_path.parent and str(db_path.parent) not in ("", "."):
-        db_path.parent.mkdir(parents=True, exist_ok=True)
+def _session_stamp(unix_ms: int | None) -> str:
+    if unix_ms is None:
+        return "undated"
+    dt = datetime.fromtimestamp(unix_ms / 1000.0)
+    return dt.strftime("%Y-%m-%d_%H-%M-%S")
 
-    con = sqlite3.connect(str(db_path))
-    inserted = 0
-    skipped = 0
-    now_ms = int(time.time() * 1000)
-    try:
-        init_prompts_db(con)
-        for rec in records:
-            if rec.generation_uuid:
-                exists = con.execute(
-                    "SELECT 1 FROM prompts WHERE generation_uuid = ? AND COALESCE(tool, '') = ?",
-                    (rec.generation_uuid, rec.tool or ""),
-                ).fetchone()
+
+def _derive_session_title(records: list[PromptRecord]) -> str | None:
+    for rec in records:
+        first = rec.text.splitlines()[0].strip() if rec.text else ""
+        if first:
+            return first[:72] + ("..." if len(first) > 72 else "")
+    return None
+
+
+def _format_prompt_meta_comment(rec: PromptRecord) -> str:
+    parts: list[str] = []
+    if rec.generation_uuid:
+        parts.append(f"id:{rec.generation_uuid}")
+    if rec.prompt_type:
+        parts.append(f"type:{rec.prompt_type}")
+    if rec.command_type is not None:
+        parts.append(f"cmd:{rec.command_type}")
+    if not parts:
+        return ""
+    return " <!-- " + " ".join(parts) + " -->"
+
+
+def _parse_prompt_meta_comment(comment_body: str) -> dict[str, str]:
+    meta: dict[str, str] = {}
+    for token in comment_body.strip().split():
+        if ":" in token:
+            k, v = token.split(":", 1)
+            meta[k.strip()] = v.strip()
+    return meta
+
+
+def format_session_markdown(doc: SessionDocument) -> str:
+    lines: list[str] = []
+    if doc.title:
+        lines.append(f"## {doc.title}")
+        lines.append("")
+
+    if doc.metadata:
+        for k, v in doc.metadata.items():
+            if v:
+                lines.append(f"{k}: {v}")
+        lines.append("")
+
+    for idx, rec in enumerate(doc.records):
+        if idx > 0:
+            lines.append("")
+        mark = "x" if rec.done else " "
+        prompt_lines = rec.text.splitlines() or [""]
+        first_line = prompt_lines[0]
+        ts_part = f" {{ at {rec.formatted_time()} }}" if rec.unix_ms is not None else ""
+        meta_part = _format_prompt_meta_comment(rec)
+        lines.append(f"- [{mark}] {first_line}{ts_part}{meta_part}")
+
+        for cont in prompt_lines[1:]:
+            if cont == "":
+                lines.append("")
+            elif cont.startswith(">"):
+                lines.append(f"    \\{cont}")
             else:
-                exists = con.execute(
-                    """
-                    SELECT 1 FROM prompts
-                    WHERE generation_uuid IS NULL
-                      AND COALESCE(tool, '') = ?
-                      AND COALESCE(workspace_path, '') = ?
-                      AND text = ?
-                    """,
-                    (rec.tool or "", rec.workspace_path or "", rec.text),
-                ).fetchone()
+                lines.append(f"    {cont}")
 
-            if exists:
+        if rec.response:
+            lines.append("")
+            for rline in rec.response.splitlines():
+                if rline:
+                    lines.append(f"    > {rline}")
+                else:
+                    lines.append("    >")
+
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def parse_session_markdown(content: str) -> SessionDocument:
+    raw_lines = content.splitlines()
+    title: str | None = None
+    metadata: dict[str, str] = {}
+    records: list[PromptRecord] = []
+
+    i = 0
+    # Parse optional header (## title and metadata lines before first task item)
+    while i < len(raw_lines):
+        line = raw_lines[i]
+        stripped = line.strip()
+        if not stripped:
+            i += 1
+            continue
+        if _TASK_ITEM_RE.match(line):
+            break
+        if stripped.startswith("## "):
+            if title is None:
+                title = stripped[3:].strip()
+            i += 1
+            continue
+        if stripped == "---":
+            i += 1
+            continue
+        kv = _KV_LINE_RE.match(stripped)
+        if kv:
+            metadata[kv.group(1).lower()] = kv.group(2).strip()
+            i += 1
+            continue
+        i += 1
+
+    default_tool = metadata.get("tool", "cursor")
+    default_ws = metadata.get("workspace") or None
+    default_hash = metadata.get("workspace_hash") or None
+    default_session = metadata.get("session") or None
+
+    # Parse task items
+    while i < len(raw_lines):
+        line = raw_lines[i]
+        m = _TASK_ITEM_RE.match(line)
+        if not m:
+            i += 1
+            continue
+
+        done = m.group(1).lower() == "x"
+        header_rest = m.group(2)
+
+        item_meta: dict[str, str] = {}
+        cm = _META_COMMENT_RE.search(header_rest)
+        if cm:
+            item_meta = _parse_prompt_meta_comment(cm.group(1))
+            header_rest = header_rest[: cm.start()]
+
+        unix_ms: int | None = None
+        tm = _AT_TIMESTAMP_RE.search(header_rest)
+        if tm:
+            unix_ms = _parse_timestamp_ms(tm.group(1))
+            header_rest = header_rest[: tm.start()]
+
+        prompt_lines = [header_rest]
+        response_lines: list[str] = []
+        pending_blanks: list[str] = []
+        in_response = False
+
+        i += 1
+        while i < len(raw_lines):
+            nxt = raw_lines[i]
+            if _TASK_ITEM_RE.match(nxt):
+                break
+            if nxt.strip() == "":
+                pending_blanks.append("")
+                i += 1
+                continue
+            if nxt.startswith("    ") or nxt.startswith("\t"):
+                body = nxt[4:] if nxt.startswith("    ") else nxt[1:]
+                if body.startswith(">"):
+                    in_response = True
+                    pending_blanks.clear()
+                    rtext = body[2:] if body.startswith("> ") else body[1:]
+                    response_lines.append(rtext)
+                else:
+                    if in_response:
+                        # Shouldn't normally happen, keep appending to response
+                        response_lines.extend(pending_blanks)
+                        pending_blanks.clear()
+                        response_lines.append(body)
+                    else:
+                        prompt_lines.extend(pending_blanks)
+                        pending_blanks.clear()
+                        if body.startswith("\\>"):
+                            body = body[1:]
+                        prompt_lines.append(body)
+                i += 1
+                continue
+            # Non-indented non-task line ends this item
+            break
+
+        cmd_type: int | None = None
+        if "cmd" in item_meta:
+            try:
+                cmd_type = int(item_meta["cmd"])
+            except ValueError:
+                cmd_type = None
+
+        records.append(
+            PromptRecord(
+                text="\n".join(prompt_lines),
+                unix_ms=unix_ms,
+                generation_uuid=item_meta.get("id") or None,
+                prompt_type=item_meta.get("type") or None,
+                command_type=cmd_type,
+                workspace_path=default_ws,
+                workspace_hash=default_hash,
+                source="markdown",
+                tool=item_meta.get("tool") or default_tool,
+                session_id=default_session,
+                response="\n".join(response_lines) if response_lines else None,
+                done=done,
+            )
+        )
+
+    return SessionDocument(title=title, metadata=metadata, records=records)
+
+
+def _group_records_into_sessions(records: Iterable[PromptRecord]) -> list[list[PromptRecord]]:
+    by_bucket: dict[tuple[str, str], list[PromptRecord]] = {}
+    for rec in records:
+        key = (rec.tool or "cursor", rec.workspace_hash or "")
+        by_bucket.setdefault(key, []).append(rec)
+
+    sessions: list[list[PromptRecord]] = []
+    for (_tool, _ws_hash), bucket in sorted(by_bucket.items()):
+        explicit: dict[str, list[PromptRecord]] = {}
+        unassigned: list[PromptRecord] = []
+        for rec in bucket:
+            if rec.session_id:
+                explicit.setdefault(rec.session_id, []).append(rec)
+            else:
+                unassigned.append(rec)
+
+        for recs in explicit.values():
+            recs.sort(key=lambda r: (r.unix_ms is None, r.unix_ms or 0))
+            sessions.append(recs)
+
+        dated = [r for r in unassigned if r.unix_ms is not None]
+        undated = [r for r in unassigned if r.unix_ms is None]
+        dated.sort(key=lambda r: r.unix_ms or 0)
+
+        current: list[PromptRecord] = []
+        for rec in dated:
+            if not current:
+                current.append(rec)
+            else:
+                prev_ms = current[-1].unix_ms or 0
+                cur_ms = rec.unix_ms or 0
+                if cur_ms - prev_ms > SESSION_GAP_MS:
+                    sessions.append(current)
+                    current = [rec]
+                else:
+                    current.append(rec)
+        if current:
+            sessions.append(current)
+        if undated:
+            sessions.append(undated)
+
+    sessions.sort(key=lambda s: (s[0].unix_ms is None, s[0].unix_ms or 0))
+    return sessions
+
+
+def _record_identity_keys(rec: PromptRecord) -> tuple[str | None, tuple[str, str]]:
+    uuid_key = f"{rec.tool}:{rec.generation_uuid}" if rec.generation_uuid else None
+    text_key = (rec.tool or "cursor", rec.text)
+    return uuid_key, text_key
+
+
+def export_prompts_to_markdown(
+    records: Iterable[PromptRecord],
+    target: Path,
+) -> tuple[int, int, list[Path]]:
+    rec_list = list(records)
+    single_file = target.suffix.lower() == ".md" or (target.exists() and target.is_file())
+
+    if single_file:
+        if target.parent and str(target.parent) not in ("", "."):
+            target.parent.mkdir(parents=True, exist_ok=True)
+        existing_doc = (
+            parse_session_markdown(target.read_text(encoding="utf-8"))
+            if target.is_file()
+            else SessionDocument(title=None, metadata={}, records=[])
+        )
+        seen_uuids: set[str] = set()
+        seen_texts: set[tuple[str, str]] = set()
+        for ex in existing_doc.records:
+            uk, tk = _record_identity_keys(ex)
+            if uk:
+                seen_uuids.add(uk)
+            seen_texts.add(tk)
+
+        inserted = 0
+        skipped = 0
+        for rec in rec_list:
+            uk, tk = _record_identity_keys(rec)
+            if (uk and uk in seen_uuids) or tk in seen_texts:
                 skipped += 1
                 continue
-
-            con.execute(
-                """
-                INSERT INTO prompts (
-                    tool, generation_uuid, unix_ms, prompt_type, command_type,
-                    text, workspace_path, workspace_hash, source, exported_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    rec.tool,
-                    rec.generation_uuid,
-                    rec.unix_ms,
-                    rec.prompt_type,
-                    rec.command_type,
-                    rec.text,
-                    rec.workspace_path,
-                    rec.workspace_hash,
-                    rec.source,
-                    now_ms,
-                ),
-            )
+            existing_doc.records.append(rec)
+            if uk:
+                seen_uuids.add(uk)
+            seen_texts.add(tk)
             inserted += 1
-        con.commit()
-    finally:
-        con.close()
-    return inserted, skipped
+
+        if inserted > 0 or not target.exists():
+            if not existing_doc.title:
+                existing_doc.title = _derive_session_title(existing_doc.records)
+            if not existing_doc.metadata and existing_doc.records:
+                first = existing_doc.records[0]
+                meta: dict[str, str] = {"tool": first.tool}
+                if first.workspace_path:
+                    meta["workspace"] = first.workspace_path
+                if first.workspace_hash:
+                    meta["workspace_hash"] = first.workspace_hash
+                existing_doc.metadata = meta
+            target.write_text(format_session_markdown(existing_doc), encoding="utf-8")
+        return inserted, skipped, [target] if inserted > 0 else []
+
+    # Directory mode: .vibe/<session-timestamp>.md
+    target.mkdir(parents=True, exist_ok=True)
+
+    # Scan existing .md files to avoid duplicating prompts across files
+    existing_docs: dict[Path, SessionDocument] = {}
+    seen_uuids = set()
+    seen_texts = set()
+    for md_file in sorted(target.glob("*.md")):
+        try:
+            doc = parse_session_markdown(md_file.read_text(encoding="utf-8"))
+        except OSError:
+            continue
+        existing_docs[md_file] = doc
+        for ex in doc.records:
+            uk, tk = _record_identity_keys(ex)
+            if uk:
+                seen_uuids.add(uk)
+            seen_texts.add(tk)
+
+    sessions = _group_records_into_sessions(rec_list)
+    inserted = 0
+    skipped = 0
+    written_files: list[Path] = []
+
+    for sess in sessions:
+        first = sess[0]
+        stamp = _session_stamp(first.unix_ms)
+        candidate = target / f"{stamp}.md"
+
+        # If candidate exists for a different tool/workspace_hash, disambiguate
+        if candidate in existing_docs:
+            ex_meta = existing_docs[candidate].metadata
+            ex_tool = ex_meta.get("tool")
+            ex_hash = ex_meta.get("workspace_hash")
+            if (ex_tool and ex_tool != first.tool) or (
+                ex_hash and first.workspace_hash and ex_hash != first.workspace_hash
+            ):
+                suffix = 2
+                while True:
+                    alt = target / f"{stamp}-{first.tool}-{suffix}.md"
+                    if alt not in existing_docs:
+                        candidate = alt
+                        break
+                    alt_meta = existing_docs[alt].metadata
+                    if alt_meta.get("tool") == first.tool and alt_meta.get("workspace_hash") == first.workspace_hash:
+                        candidate = alt
+                        break
+                    suffix += 1
+
+        if candidate in existing_docs:
+            doc = existing_docs[candidate]
+        else:
+            meta = {"tool": first.tool}
+            if first.workspace_path:
+                meta["workspace"] = first.workspace_path
+            if first.workspace_hash:
+                meta["workspace_hash"] = first.workspace_hash
+            meta["session"] = stamp
+            doc = SessionDocument(
+                title=_derive_session_title(sess),
+                metadata=meta,
+                records=[],
+            )
+            existing_docs[candidate] = doc
+
+        sess_added = 0
+        for rec in sess:
+            uk, tk = _record_identity_keys(rec)
+            if (uk and uk in seen_uuids) or tk in seen_texts:
+                skipped += 1
+                continue
+            doc.records.append(rec)
+            if uk:
+                seen_uuids.add(uk)
+            seen_texts.add(tk)
+            inserted += 1
+            sess_added += 1
+
+        if sess_added > 0:
+            if not doc.title:
+                doc.title = _derive_session_title(doc.records)
+            candidate.write_text(format_session_markdown(doc), encoding="utf-8")
+            written_files.append(candidate)
+
+    return inserted, skipped, written_files
 
 
-def read_prompts_from_db(db_path: Path) -> list[PromptRecord]:
-    if not db_path.is_file():
-        raise FileNotFoundError(str(db_path))
-    con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
-    try:
-        cols = {row[1] for row in con.execute("PRAGMA table_info(prompts)").fetchall()}
-        tool_expr = "tool" if "tool" in cols else "'cursor'"
-        rows = con.execute(
-            f"""
-            SELECT text, unix_ms, generation_uuid, prompt_type, command_type,
-                   workspace_path, workspace_hash, source, {tool_expr}
-            FROM prompts
-            ORDER BY unix_ms IS NULL, unix_ms ASC, id ASC
-            """
-        ).fetchall()
-    finally:
-        con.close()
-
-    return [
-        PromptRecord(
-            text=row[0],
-            unix_ms=row[1],
-            generation_uuid=row[2],
-            prompt_type=row[3],
-            command_type=row[4],
-            workspace_path=row[5],
-            workspace_hash=row[6],
-            source=row[7] or "db",
-            tool=row[8] or "cursor",
-        )
-        for row in rows
-    ]
+def read_prompts_from_markdown(path: Path) -> list[PromptRecord]:
+    if not path.exists():
+        raise FileNotFoundError(str(path))
+    files: list[Path] = [path] if path.is_file() else sorted(path.glob("*.md"))
+    records: list[PromptRecord] = []
+    for md_file in files:
+        doc = parse_session_markdown(md_file.read_text(encoding="utf-8"))
+        records.extend(doc.records)
+    records.sort(key=lambda r: (r.unix_ms is None, r.unix_ms or 0))
+    return records
 
 
 def _import_prompts_to_codex(

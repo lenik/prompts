@@ -53,10 +53,11 @@ prompts_exe = custom_target(
     install_dir: bindir,
 )
 
-commons_mod = custom_target(
-    'commons',
-    input: 'src/commons.py',
-    output: 'commons.py',
+# Never install a bare commons.py (collides across packages); keep module name scoped.
+prompts_commons_mod = custom_target(
+    'prompts_commons',
+    input: 'src/prompts_commons.py',
+    output: 'prompts_commons.py',
     command: ['cp', '@INPUT@', '@OUTPUT@'],
     build_by_default: true,
     install: true,

@@ -10,18 +10,18 @@ from pathlib import Path
 import sys
 from typing import TextIO
 
-from commons import (
-    DEFAULT_DB_PATH,
+from prompts_commons import (
+    DEFAULT_STORE_DIR,
     SUPPORTED_TOOLS,
     PromptRecord,
     collect_prompts,
     detect_tools_for_workspace,
     detect_workspaces,
-    export_prompts_to_db,
+    export_prompts_to_markdown,
     import_prompts_to_workspace,
     init_i18n,
     normalize_tool_name,
-    read_prompts_from_db,
+    read_prompts_from_markdown,
     search_prompts,
 )
 
@@ -38,10 +38,10 @@ def usage(out: TextIO) -> None:
     out.write(_("list prompts from detected tool caches\n"))
     out.write("  find PATTERN       ")
     out.write(_("search prompts across detected tool caches\n"))
-    out.write("  import [FILE]      ")
-    out.write(_("import from SQLite file (default: {path})\n").format(path=DEFAULT_DB_PATH))
-    out.write("  export [FILE]      ")
-    out.write(_("export to SQLite file (default command; default: {path})\n").format(path=DEFAULT_DB_PATH))
+    out.write("  import [PATH]      ")
+    out.write(_("import from Markdown file/dir (default: {path})\n").format(path=DEFAULT_STORE_DIR))
+    out.write("  export [PATH]      ")
+    out.write(_("export to Markdown session files (default command; default: {path})\n").format(path=DEFAULT_STORE_DIR))
     out.write("\n")
     out.write(_("Options:\n"))
     out.write("  -a, --all          ")
@@ -228,31 +228,31 @@ def main(argv: list[str], *, home: Path | None = None) -> int:
         return 0
 
     if cmd == "export":
-        db_file = Path(cmd_args[0]) if cmd_args else Path(DEFAULT_DB_PATH)
+        target = Path(cmd_args[0]) if cmd_args else Path(DEFAULT_STORE_DIR)
         records = collect_prompts(
             workspace_path=workspace_dir,
             all_workspaces=all_workspaces,
             tools=tools_filter,
             home=home,
         )
-        inserted, skipped = export_prompts_to_db(records, db_file)
+        inserted, skipped, written = export_prompts_to_markdown(records, target)
         if verbose >= 0:
             print(
-                _("Exported {inserted} prompt(s) to {path} ({skipped} already present)").format(
-                    inserted=inserted, path=db_file, skipped=skipped
+                _("Exported {inserted} prompt(s) to {path} ({files} file(s) updated, {skipped} already present)").format(
+                    inserted=inserted, path=target, files=len(written), skipped=skipped
                 )
             )
         return 0
 
     if cmd == "import":
-        db_file = Path(cmd_args[0]) if cmd_args else Path(DEFAULT_DB_PATH)
+        source = Path(cmd_args[0]) if cmd_args else Path(DEFAULT_STORE_DIR)
         try:
-            records = read_prompts_from_db(db_file)
+            records = read_prompts_from_markdown(source)
         except FileNotFoundError:
-            print(_("{prog}: file not found: {path}").format(prog=argv[0], path=db_file), file=sys.stderr)
+            print(_("{prog}: path not found: {path}").format(prog=argv[0], path=source), file=sys.stderr)
             return 1
         except Exception as e:
-            print(_("{prog}: failed to read {path}: {err}").format(prog=argv[0], path=db_file, err=e), file=sys.stderr)
+            print(_("{prog}: failed to read {path}: {err}").format(prog=argv[0], path=source, err=e), file=sys.stderr)
             return 1
 
         target_ws = workspace_dir or os.getcwd()
@@ -284,7 +284,7 @@ def main(argv: list[str], *, home: Path | None = None) -> int:
                 _("Imported {prompts} prompt(s) and {gens} generation(s) from {path} into {ws} ({tools})").format(
                     prompts=total_prompts,
                     gens=total_gens,
-                    path=db_file,
+                    path=source,
                     ws=target_ws,
                     tools=tools_used,
                 )

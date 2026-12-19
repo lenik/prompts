@@ -1,120 +1,78 @@
 # prompts
 
-`prompts` 是一个 Python + Meson 命令行应用项目模板。  
-`prompts` 是此模板中的一个**示例应用**；同一仓库中可以继续添加更多应用。
+`prompts` 用于读取和写入本地 AI 编程工具的缓存，以列出、搜索、导出和导入历史用户提示词，并以适合版本控制（VCS）的 Markdown 会话文件形式保存在项目目录中。
+
+支持的工具（按工作区自动检测）：
+
+- **Cursor / Grok Build**（`cursor`）
+- **Windsurf / Devin**（`windsurf`）
+- **Antigravity**（`antigravity`）
+- **ChatGPT / Codex**（`chatgpt`）
 
 ## 仓库结构
 
-- `src/` - Python 源码（示例 `prompts.py` 与共享辅助模块 `commons.py`）
+- `src/` - Python 源码（`prompts.py` 命令行入口与 `prompts_commons.py` 核心模块）
 - `tests/` - Python 单元测试（`unittest`）
 - `debian/` - Debian 打包元数据
 - `po/` - gettext 翻译目录
-- `man/` - AsciiDoc man 页源文件（`man/*.adoc`）
+- `man/` - AsciiDoc man 页源文件（`man/prompts.adoc`）
 - `meson.build` - 安装、测试与辅助目标
 
-## 示例应用：`prompts`
-
-`prompts` 是一个类似 `cat` 的工具：
+## 用法
 
 ```bash
-prompts [OPTION]... [FILE]...
+prompts [OPTION]... [COMMAND] [ARG]...
 ```
 
-- 如果未提供 `FILE`，则从 `stdin` 读取。
-- 如果某个 `FILE` 为 `-`，则在该位置从 `stdin` 读取。
-- 输出写入 `stdout`。
+子命令：
 
-支持的选项：
+- `list` — 列出检测到的工具缓存中的历史提示词
+- `find PATTERN` — 在工具缓存中搜索匹配的提示词
+- `import [PATH]` — 从 Markdown 文件或目录导入提示词到当前工作区缓存（默认：`.vibe`）
+- `export [PATH]` — 导出提示词为 Markdown 会话文件（默认命令；默认目录：`.vibe`，写入 `.vibe/<session-timestamp>.md`）
 
-- `-v`, `--verbose`
-- `-q`, `--quiet`
-- `-h`, `--help`
-- `--version`
+选项：
+
+- `-a`, `--all` — 扫描缓存中的所有工作区
+- `-d`, `--workspace DIR` — 指定目标工作区目录（默认：当前目录）
+- `-t`, `--tool TOOL` — 仅处理指定工具（`cursor`、`windsurf`、`antigravity`、`chatgpt`；默认自动检测）
+- `--json` — 以 JSON 格式输出结果（用于 `list`/`find`）
+- `-s`, `--case-sensitive` — `find` 使用区分大小写匹配
+- `-v`, `--verbose` — 输出更详细的日志（可重复）
+- `-q`, `--quiet` — 减少输出信息
+- `-h`, `--help` — 显示帮助信息并退出
+- `--version` — 显示版本信息并退出
+
+## Markdown 存储格式（`.vibe/<session-timestamp>.md`）
+
+```markdown
+## 可选会话标题
+
+tool: cursor
+workspace: /path/to/project
+session: 2026-12-19_19-02-50
+
+- [x] prompt firstline { at 2026-12-19 19:02:50 }
+    other lines
+    indented
+
+    > response
+    > (optional)
+```
 
 ## 构建与测试
 
-### 构建依赖（Debian 示例）
-
 ```bash
 sudo apt install meson ninja-build python3 gettext asciidoctor
+meson setup build
+ninja -C build
+meson test -C build
 ```
 
-### 配置并构建
-
-使用绝对构建目录 `/build`：
+## 安装与 Debian 打包
 
 ```bash
-meson setup /build
-ninja -C /build
-```
-
-### 运行测试
-
-```bash
-meson test -C /build
-```
-
-Meson 通过 `python3 -m unittest discover` 执行 `tests/test_*.py`。
-
-## i18n（gettext）
-
-`prompts` 使用 `po/` 下的 gettext 翻译文件（`*.po` 与生成的 `.mo` 文件）。
-
-Prompts 风格建议 `po/LINGUAS` 至少包含：**ar bn de es fr hi id it ja ko pt ru sv
-ta te th tr ur vi zh_CN zh_TW**（英文为 msgid 源语言；`zh-cn`/`zh-tw` 对应
-`zh_CN`/`zh_TW`）。
-
-- 安装后运行时从系统 locale 目录加载翻译。
-- 开发态运行（`/build/prompts`）若存在 `/build/po`，会优先使用项目内翻译资源。
-
-### 同步翻译词条
-
-使用 `posync` 从当前源码字符串同步词条：
-
-```bash
-ninja -C /build posync
-```
-
-`posync` 会：
-
-- 为 `po/LINGUAS` 中每种语言补齐缺失消息
-- 移除源码中已不再使用的废弃消息
-
-### 构建翻译文件
-
-```bash
-ninja -C /build
-```
-
-### 快速测试语言
-
-建议优先使用 `LANGUAGE=<lang>`，在开发环境中选择更稳定：
-
-```bash
-LANGUAGE=ja /build/prompts -h
-LANGUAGE=zh_CN /build/prompts -h
-```
-
-`LANG=<lang>.<encoding>` 是否生效取决于系统是否已生成对应 locale。
-
-## 安装 / 符号链接辅助命令
-
-常规安装：
-
-```bash
-meson install -C /build
-```
-
-调试符号链接工作流（在已配置的安装前缀下）：
-
-```bash
-ninja -C /build install-symlinks
-ninja -C /build uninstall-symlinks
-```
-
-## Debian 打包
-
-```bash
+meson install -C build
 dpkg-buildpackage -us -uc
 ```
 
@@ -122,6 +80,6 @@ dpkg-buildpackage -us -uc
 
 Copyright (C) 2026 Lenik <prompts@bodz.net>
 
-采用 **AGPL-3.0-or-later** 许可。  
-本项目明确反对 AI 剥削与 AI 霸权，反对无脑 MIT 式许可证和政治愚蠢的 BSD 式许可证。  
+采用 **AGPL-3.0-or-later** 许可。
+本项目明确反对 AI 剥削与 AI 霸权，反对无脑 MIT 式许可证和政治愚蠢的 BSD 式许可证。
 完整文本及项目补充条款见 `LICENSE`。

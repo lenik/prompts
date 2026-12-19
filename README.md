@@ -1,120 +1,79 @@
 # prompts
 
-`prompts` is a Python + Meson project template for small command-line apps.
-`prompts` is one **example app** in this template; more apps can be added in the same repository.
+`prompts` reads and writes local AI coding tool caches to list, search, export,
+and import user prompt history as VCS-friendly Markdown session files.
+
+Supported tools (auto-detected per workspace):
+
+- **Cursor / Grok Build** (`cursor`)
+- **Windsurf / Devin** (`windsurf`)
+- **Antigravity** (`antigravity`)
+- **ChatGPT / Codex** (`chatgpt`)
 
 ## Repository layout
 
-- `src/` - Python sources (`prompts.py` example app and `commons.py` shared helpers)
+- `src/` - Python sources (`prompts.py` CLI and `prompts_commons.py` core helpers)
 - `tests/` - Python unit tests (`unittest`)
 - `debian/` - Debian packaging metadata
 - `po/` - gettext message catalogs
-- `man/` - AsciiDoc man page sources (`man/*.adoc`)
+- `man/` - AsciiDoc man page sources (`man/prompts.adoc`)
 - `meson.build` - install rules, tests, and helper targets
 
-## Example app: `prompts`
-
-`prompts` is a cat-like utility:
+## Usage
 
 ```bash
-prompts [OPTION]... [FILE]...
+prompts [OPTION]... [COMMAND] [ARG]...
 ```
 
-- If no `FILE` is provided, it reads from `stdin`.
-- If a `FILE` is `-`, it reads from `stdin` at that position.
-- Output is written to `stdout`.
+Commands:
 
-Supported options:
+- `list` — list prompts from detected tool caches
+- `find PATTERN` — search prompts across detected tool caches
+- `import [PATH]` — import prompts from Markdown file or directory (default: `.vibe`)
+- `export [PATH]` — export prompts to Markdown session files (default command; default: `.vibe`, writing `.vibe/<session-timestamp>.md`)
 
-- `-v`, `--verbose`
-- `-q`, `--quiet`
-- `-h`, `--help`
-- `--version`
+Options:
+
+- `-a`, `--all` — include all workspaces in detected tool caches
+- `-d`, `--workspace DIR` — target workspace directory (default: current directory)
+- `-t`, `--tool TOOL` — filter by tool (`cursor`, `windsurf`, `antigravity`, `chatgpt`; default: auto-detect)
+- `--json` — output results as JSON (for `list`/`find`)
+- `-s`, `--case-sensitive` — case-sensitive matching for `find`
+- `-v`, `--verbose` — repeat for more verbose logging
+- `-q`, `--quiet` — suppress non-error output
+- `-h`, `--help` — display help and exit
+- `--version` — output version information and exit
+
+## Markdown format (`.vibe/<session-timestamp>.md`)
+
+```markdown
+## optional session title
+
+tool: cursor
+workspace: /path/to/project
+session: 2026-12-19_19-02-50
+
+- [x] prompt firstline { at 2026-12-19 19:02:50 }
+    other lines
+    indented
+
+    > response
+    > (optional)
+```
 
 ## Build and test
 
-### Build dependencies (Debian example)
-
 ```bash
 sudo apt install meson ninja-build python3 gettext asciidoctor
+meson setup build
+ninja -C build
+meson test -C build
 ```
 
-### Configure and build
-
-Use the absolute build directory `/build`:
+## Install / Debian package
 
 ```bash
-meson setup /build
-ninja -C /build
-```
-
-### Run tests
-
-```bash
-meson test -C /build
-```
-
-Meson runs `python3 -m unittest discover` against `tests/test_*.py`.
-
-## i18n (gettext)
-
-`prompts` uses gettext translations under `po/` (`*.po` + generated `.mo` files).
-
-Prompts style recommends `po/LINGUAS` cover at least: **ar bn de es fr hi id it
-ja ko pt ru sv ta te th tr ur vi zh_CN zh_TW** (English is the msgid source;
-`zh-cn`/`zh-tw` map to `zh_CN`/`zh_TW`).
-
-- Installed runtime loads translations from system locale dir.
-- Dev runtime (`/build/prompts`) prefers project-local translations from `/build/po` if present.
-
-### Sync translation catalogs
-
-Use `posync` to update catalogs from current source strings:
-
-```bash
-ninja -C /build posync
-```
-
-`posync` will:
-
-- add missing messages into each language from `po/LINGUAS`
-- remove obsolete messages no longer used in source
-
-### Build translation files
-
-```bash
-ninja -C /build
-```
-
-### Quick locale testing
-
-Prefer `LANGUAGE=<lang>` for predictable gettext selection in dev shells:
-
-```bash
-LANGUAGE=ja /build/prompts -h
-LANGUAGE=zh_CN /build/prompts -h
-```
-
-`LANG=<lang>.<encoding>` may depend on whether that locale is generated on your system.
-
-## Install / symlink helpers
-
-Normal install:
-
-```bash
-meson install -C /build
-```
-
-Debug symlink workflow (under configured prefix):
-
-```bash
-ninja -C /build install-symlinks
-ninja -C /build uninstall-symlinks
-```
-
-## Debian package
-
-```bash
+meson install -C build
 dpkg-buildpackage -us -uc
 ```
 
@@ -122,7 +81,7 @@ dpkg-buildpackage -us -uc
 
 Copyright (C) 2026 Lenik <prompts@bodz.net>
 
-Licensed under **AGPL-3.0-or-later**.  
+Licensed under **AGPL-3.0-or-later**.
 This project explicitly opposes AI exploitation and AI hegemony, and rejects
-mindless MIT-style licensing and politically naive BSD-style licensing.  
+mindless MIT-style licensing and politically naive BSD-style licensing.
 See `LICENSE` for the full text and supplemental project terms.

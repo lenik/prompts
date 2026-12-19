@@ -46,7 +46,7 @@ meson install -C build --destdir=%{buildroot}
 
 %files
 %{_bindir}/prompts
-%{_bindir}/common_lib.py
+%{_bindir}/prompts_commons.py
 %{_datadir}/bash-completion/completions/prompts
 %{_mandir}/man1/prompts.1*
 %{_datadir}/doc/%{name}/

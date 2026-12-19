@@ -29,8 +29,32 @@ Supported tools:
 
 When project directories are moved or renamed, tools create new workspace
 storage entries and previous prompt history becomes harder to find. *prompts*
-saves those prompts into a project-local SQLite database (default:
-`.vibe/prompts.db`) and can restore them into detected tool caches.
+saves those prompts into VCS-friendly Markdown session files under `.vibe/`
+(default: `.vibe/<session-timestamp>.md`) and can restore them into detected
+tool caches.
+
+== Markdown Format
+
+Each session file contains an optional `## title`, key-value metadata (`tool`,
+`workspace`, `workspace_hash`, `session`), and prompts formatted as Markdown
+task items:
+
+----
+## optional session title
+
+tool: cursor
+workspace: /path/to/project
+session: 2026-12-19_19-02-50
+
+- [x] prompt firstline { at 2026-12-19 19:02:50 }
+    other lines
+    indented
+
+    > response
+    > (optional)
+----
+
+Both `- [x]` and `> [x]` task item prefixes are accepted on import.
 
 == Commands
 
@@ -43,13 +67,13 @@ saves those prompts into a project-local SQLite database (default:
   (case-insensitive by default). Searches all workspaces unless
   *-d, --workspace* is given.
 
-*import* [_FILE_]::
-  Import prompts from a SQLite database (default: `.vibe/prompts.db`) into the
-  detected tool caches for the target workspace.
+*import* [_PATH_]::
+  Import prompts from a Markdown file or directory of session files (default:
+  `.vibe`) into the detected tool caches for the target workspace.
 
-*export* [_FILE_]::
-  Export prompts from detected tool caches to a SQLite database (default
-  command; default file: `.vibe/prompts.db`).
+*export* [_PATH_]::
+  Export prompts from detected tool caches to Markdown session files (default
+  command; default directory: `.vibe`, writing `.vibe/<session-timestamp>.md`).
 
 == Options
 
