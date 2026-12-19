@@ -123,11 +123,7 @@ def _locale_dir_candidates(argv0: str | None) -> list[str]:
         # <prefix>/bin/prompts -> <prefix>/share/locale
         cands.append(str(exe_path.parent.parent / "share" / "locale"))
 
-    cands += [
-        os.path.join(sys.base_prefix, "share", "locale"),
-        "/usr/share/locale",
-        "/usr/local/share/locale",
-    ]
+    cands.append(os.path.join(sys.base_prefix, "share", "locale"))
     seen: set[str] = set()
     result: list[str] = []
     for d in cands:
