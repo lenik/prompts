@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: prompts\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 19:50+0800\n"
+"POT-Creation-Date: 2026-12-19 21:12+0800\n"
 "PO-Revision-Date: 2026-12-19 19:30+0800\n"
 "Last-Translator: Lenik <prompts@bodz.net>\n"
 "Language-Team: none\n"
@@ -11,7 +11,8 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/prompts.py:44
+#: src/prompts.py:49
+#, python-brace-format
 msgid ""
 "Usage: prompts [OPTION]... [COMMAND] [ARG]...\n"
 "Read and write AI tool caches for user prompts.\n"
@@ -21,145 +22,186 @@ msgstr ""
 "Đọc và ghi bộ nhớ đệm công cụ AI cho các câu lệnh của người dùng.\n"
 "Công cụ hỗ trợ: {tools}.\n"
 
-#: src/prompts.py:49
+#: src/prompts.py:54
 msgid "Commands:\n"
 msgstr "Lệnh:\n"
 
-#: src/prompts.py:51
+#: src/prompts.py:56
 msgid "list prompts from detected tool caches\n"
 msgstr "liệt kê câu lệnh từ bộ nhớ đệm công cụ được phát hiện\n"
 
-#: src/prompts.py:53
+#: src/prompts.py:58
 msgid "search prompts across detected tool caches\n"
 msgstr "tìm kiếm câu lệnh trong bộ nhớ đệm công cụ được phát hiện\n"
 
-#: src/prompts.py:55
+#: src/prompts.py:60
 #, python-brace-format
 msgid "import from Markdown file/dir (default: {path})\n"
 msgstr "nhập từ tệp/thư mục Markdown (mặc định: {path})\n"
 
-#: src/prompts.py:57
+#: src/prompts.py:62
 #, python-brace-format
 msgid "export to Markdown session files (default command; default: {path})\n"
 msgstr "xuất ra các tệp phiên Markdown (lệnh mặc định; mặc định: {path})\n"
 
-#: src/prompts.py:59
+#: src/prompts.py:64
+msgid "bidirectional sync between Markdown store and tool caches\n"
+msgstr "đồng bộ hai chiều giữa kho Markdown và bộ nhớ đệm công cụ\n"
+
+#: src/prompts.py:66
+msgid "summarize prompt counts, date range, and spent time\n"
+msgstr "tóm tắt số lượng prompt, khoảng ngày và thời gian đã dùng\n"
+
+#: src/prompts.py:68
+msgid "configure git pre-commit hook to auto-export prompts\n"
+msgstr "cấu hình hook git pre-commit để tự động xuất prompt\n"
+
+#: src/prompts.py:70
+msgid "normalize Markdown session files (alias: compact)\n"
+msgstr "chuẩn hóa các tệp phiên Markdown (bí danh: compact)\n"
+
+#: src/prompts.py:72
 msgid "Options:\n"
 msgstr "Tùy chọn:\n"
 
-#: src/prompts.py:61
+#: src/prompts.py:74
 msgid "include all workspaces in detected tool caches\n"
 msgstr "bao gồm mọi không gian làm việc trong bộ nhớ đệm đã phát hiện\n"
 
-#: src/prompts.py:63
+#: src/prompts.py:76
 msgid "workspace directory (repeatable; first is primary, others are history refs)\n"
 msgstr "thư mục không gian làm việc (có thể lặp lại; đầu tiên là chính, các thư mục khác là tham chiếu lịch sử)\n"
 
-#: src/prompts.py:65
+#: src/prompts.py:78
 #, python-brace-format
 msgid "filter by tool ({tools}); default: auto-detect\n"
 msgstr "lọc theo công cụ ({tools}); mặc định: tự động phát hiện\n"
 
-#: src/prompts.py:67
-msgid "output results as JSON (for list/find)\n"
-msgstr "xuất kết quả dạng JSON (cho list/find)\n"
+#: src/prompts.py:80
+msgid "session split gap in minutes (default: 120)\n"
+msgstr "khoảng cách tách phiên theo phút (mặc định: 120)\n"
 
-#: src/prompts.py:69
+#: src/prompts.py:82
+msgid "additional archive directory name for auto-lookup (repeatable)\n"
+msgstr "tên thư mục lưu trữ bổ sung để tự động tìm kiếm (có thể lặp lại)\n"
+
+#: src/prompts.py:84
+msgid "use YAML frontmatter in exported/reformatted Markdown files\n"
+msgstr "dùng YAML frontmatter trong các tệp Markdown đã xuất/định dạng lại\n"
+
+#: src/prompts.py:86
+msgid "include assistant responses from transcripts when available\n"
+msgstr "bao gồm phản hồi của trợ lý từ bản ghi hội thoại khi có sẵn\n"
+
+#: src/prompts.py:88
+msgid "remove git pre-commit hook (for install)\n"
+msgstr "gỡ bỏ hook git pre-commit (cho install)\n"
+
+#: src/prompts.py:90
+msgid "output results as JSON (for list/find/stats)\n"
+msgstr "xuất kết quả dưới dạng JSON (cho list/find/stats)\n"
+
+#: src/prompts.py:92
 msgid "case-sensitive matching for find\n"
 msgstr "phân biệt chữ hoa/thường khi dùng find\n"
 
-#: src/prompts.py:71
+#: src/prompts.py:94
 msgid "repeat for more verbose loggings\n"
 msgstr "lặp lại để xuất nhật ký chi tiết hơn\n"
 
-#: src/prompts.py:73
+#: src/prompts.py:96
 msgid "show less logging messages\n"
 msgstr "hiển thị ít thông báo nhật ký hơn\n"
 
-#: src/prompts.py:75
+#: src/prompts.py:98
 msgid "display this help and exit\n"
 msgstr "hiển thị trợ giúp này rồi thoát\n"
 
-#: src/prompts.py:77
+#: src/prompts.py:100
 msgid "output version information and exit\n"
 msgstr "hiển thị thông tin phiên bản rồi thoát\n"
 
-#: src/prompts.py:79
+#: src/prompts.py:102
 #, python-brace-format
 msgid "Report bugs to: <{email}>\n"
 msgstr "Báo lỗi về: <{email}>\n"
 
-#: src/prompts.py:84
+#: src/prompts.py:107
 #, python-brace-format
 msgid "Copyright (C) {year} {author}\n"
 msgstr "Bản quyền (C) {year} {author}\n"
 
-#: src/prompts.py:85
+#: src/prompts.py:108
 msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 msgstr "Giấy phép AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 
-#: src/prompts.py:86
+#: src/prompts.py:109
 msgid "This is free software: you are free to change and redistribute it.\n"
 msgstr "Đây là phần mềm tự do: bạn có quyền sửa đổi và phân phối lại.\n"
 
-#: src/prompts.py:87
+#: src/prompts.py:110
 msgid "This project opposes AI exploitation and AI hegemony.\n"
 msgstr "Dự án này phản đối sự bóc lột và bá quyền của AI.\n"
 
-#: src/prompts.py:90
+#: src/prompts.py:113
 msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
 msgstr "Dự án này bác bỏ giấy phép kiểu MIT thiếu suy xét và giấy phép kiểu BSD ngây thơ về chính trị.\n"
 
-#: src/prompts.py:94
+#: src/prompts.py:117
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
 msgstr "KHÔNG CÓ BẢO HÀNH nào trong phạm vi pháp luật cho phép.\n"
 
-#: src/prompts.py:162 src/prompts.py:173
+#: src/prompts.py:205 src/prompts.py:216 src/prompts.py:227 src/prompts.py:253
 #, python-brace-format
 msgid "{prog}: option '{opt}' requires an argument"
 msgstr "{prog}: tùy chọn '{opt}' cần một tham số"
 
-#: src/prompts.py:195
+#: src/prompts.py:275
 #, python-brace-format
 msgid "{prog}: unrecognized option '{opt}'"
 msgstr "{prog}: tùy chọn không hợp lệ '{opt}'"
 
-#: src/prompts.py:219
+#: src/prompts.py:304
 #, python-brace-format
 msgid "{prog}: unexpected argument for list: {arg}"
 msgstr "{prog}: tham số không mong đợi cho list: {arg}"
 
-#: src/prompts.py:232
+#: src/prompts.py:319
 #, python-brace-format
 msgid "{prog}: find requires a PATTERN argument"
 msgstr "{prog}: find cần một tham số PATTERN"
 
-#: src/prompts.py:258
-#, python-brace-format
-msgid "Exported {inserted} prompt(s) to {path} ({files} file(s) updated, {skipped} already present)"
-msgstr "Đã xuất {inserted} câu lệnh tới {path} (cập nhật {files} tệp, {skipped} đã tồn tại)"
-
-#: src/prompts.py:269
+#: src/prompts.py:366 src/prompts.py:401
 #, python-brace-format
 msgid "{prog}: path not found: {path}"
 msgstr "{prog}: không tìm thấy đường dẫn: {path}"
 
-#: src/prompts.py:272
+#: src/prompts.py:390
+#, python-brace-format
+msgid "Exported {inserted} prompt(s) to {path} ({files} file(s) updated, {skipped} already present)"
+msgstr "Đã xuất {inserted} câu lệnh tới {path} (cập nhật {files} tệp, {skipped} đã tồn tại)"
+
+#: src/prompts.py:404
 #, python-brace-format
 msgid "{prog}: failed to read {path}: {err}"
 msgstr "{prog}: không thể đọc {path}: {err}"
 
-#: src/prompts.py:284
+#: src/prompts.py:416
 #, python-brace-format
 msgid "{prog}: no tool workspace cache found for {path}"
 msgstr "{prog}: không tìm thấy bộ nhớ đệm không gian làm việc cho {path}"
 
-#: src/prompts.py:301
+#: src/prompts.py:433
 #, python-brace-format
 msgid "Imported {prompts} prompt(s) and {gens} generation(s) from {path} into {ws} ({tools})"
 msgstr "Đã nhập {prompts} câu lệnh và {gens} lượt tạo từ {path} vào {ws} ({tools})"
 
-#: src/prompts.py:311
+#: src/prompts.py:476
+#, python-brace-format
+msgid "Synced {path}: exported {inserted} ({files} file(s), {skipped} skipped), imported {prompts} prompt(s) / {gens} generation(s)"
+msgstr "Đã đồng bộ {path}: xuất {inserted} ({files} tệp, bỏ qua {skipped}), nhập {prompts} prompt / {gens} lượt tạo"
+
+#: src/prompts.py:487
 #, python-brace-format
 msgid "{prog}: unknown command '{cmd}'"
 msgstr "{prog}: lệnh không xác định '{cmd}'"

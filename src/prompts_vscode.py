@@ -11,6 +11,7 @@ import time
 from typing import Any, Iterable, Iterator
 import uuid
 
+from prompts_agents import extract_bubble_attached_files
 from prompts_commons import (
     PromptRecord,
     WorkspaceInfo,
@@ -279,6 +280,7 @@ def _read_cursor_global_turn_meta(
                                 "model": model_name,
                                 "session_id": cid,
                                 "session_title": title,
+                                "files": extract_bubble_attached_files(b),
                             }
                             turns.append(cur)
                         else:
@@ -332,6 +334,8 @@ def _enrich_records_with_turn_meta(
             rec.session_id = best["session_id"]
         if rec.session_title is None and best.get("session_title"):
             rec.session_title = best["session_title"]
+        if best.get("files") and "files" not in rec.extras:
+            rec.extras["files"] = ", ".join(best["files"])
 
 
 def _extract_extra_itemtable_prompts(con: sqlite3.Connection, ws: WorkspaceInfo) -> list[PromptRecord]:
@@ -395,7 +399,12 @@ def _extract_extra_itemtable_prompts(con: sqlite3.Connection, ws: WorkspaceInfo)
     return records
 
 
-def read_vscode_workspace_prompts(ws: WorkspaceInfo) -> list[PromptRecord]:
+def read_vscode_workspace_prompts(
+    ws: WorkspaceInfo,
+    *,
+    home: Path | None = None,
+    with_responses: bool = False,
+) -> list[PromptRecord]:
     uri = f"file:{ws.db_path}?mode=ro"
     generations = None
     prompts = None
@@ -491,6 +500,14 @@ def read_vscode_workspace_prompts(ws: WorkspaceInfo) -> list[PromptRecord]:
     composer_ids = _extract_composer_ids(composer_data)
     if records:
         _enrich_records_with_turn_meta(records, _read_cursor_global_turn_meta(ws, composer_ids))
+        if with_responses and ws.tool == "cursor":
+            from prompts_agents import read_cursor_transcript_responses
+            replies = read_cursor_transcript_responses(ws, home=home)
+            for rec in records:
+                if rec.response is None:
+                    rep = replies.get(rec.text.strip())
+                    if rep:
+                        rec.response = rep
 
     records.sort(key=lambda r: (r.unix_ms is None, r.unix_ms or 0))
     return records

@@ -15,6 +15,9 @@ Supported tools (auto-detected per workspace):
 - **Kiro** (`kiro`)
 - **VS Code / Copilot / VSCodium** (`vscode`)
 - **Claude Code** (`claude`)
+- **Cline** (`cline`) / **Roo Code** (`roocode`)
+- **Continue** (`continue`) / **Tongyi Lingma** (`lingma`)
+- **Aider** (`aider`) / **Zed** (`zed`) / **OpenCode** (`opencode`) / **Gemini CLI** (`gemini`)
 
 ## Repository layout
 
@@ -36,14 +39,23 @@ Commands:
 - `list` — list prompts from detected tool caches
 - `find PATTERN` — search prompts across detected tool caches
 - `import [PATH]` — import prompts from Markdown file or directory (default: `.vibe`)
-- `export [PATH]` — export prompts to Markdown session files (default command; default: `.vibe`, writing `.vibe/<session-timestamp>.md`)
+- `export [PATH]` — export prompts to Markdown session files (default command; default: `.vibe`, writing `.vibe/<session-timestamp>.md`; append-only on existing files to preserve manual edits)
+- `sync [PATH]` — bidirectional sync between `.vibe` and active workspace tool caches
+- `stats` — summarize prompt counts, date range, and spent time by tool and workspace
+- `install [PATH]` — configure git `pre-commit` hook to auto-export prompts before commits (`--uninstall` to remove)
+- `reformat [PATH]` (alias `compact`) — normalize hand-edited Markdown session files
 
 Options:
 
 - `-a`, `--all` — include all workspaces in detected tool caches
 - `-d`, `--workspace DIR` — workspace directory (repeatable; first is primary where `.vibe/` is saved, others are history references; `/archive/` and `/archived/` path variants are auto-added)
 - `-t`, `--tool TOOL` — filter by tool (default: auto-detect)
-- `--json` — output results as JSON (for `list`/`find`)
+- `--gap MIN` — session split gap in minutes (default: `120`)
+- `--archive-dir NAME` — additional archive directory name for auto-lookup (repeatable)
+- `--yaml` — use YAML frontmatter (`---`) in exported/reformatted Markdown files
+- `--with-responses` — include assistant responses from transcripts when available
+- `--uninstall` — remove git `pre-commit` hook (for `install`)
+- `--json` — output results as JSON (for `list`/`find`/`stats`)
 - `-s`, `--case-sensitive` — case-sensitive matching for `find`
 - `-v`, `--verbose` — repeat for more verbose logging
 - `-q`, `--quiet` — suppress non-error output

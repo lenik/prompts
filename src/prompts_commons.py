@@ -32,6 +32,14 @@ SUPPORTED_TOOLS = (
     "kiro",
     "vscode",
     "claude",
+    "cline",
+    "roocode",
+    "continue",
+    "lingma",
+    "aider",
+    "zed",
+    "opencode",
+    "gemini",
 )
 
 TOOL_ALIASES: dict[str, str] = {
@@ -43,7 +51,6 @@ TOOL_ALIASES: dict[str, str] = {
     "windsurf": "windsurf",
     "devin": "windsurf",
     "antigravity": "antigravity",
-    "gemini": "antigravity",
     "chatgpt": "chatgpt",
     "codex": "chatgpt",
     "openai": "chatgpt",
@@ -62,6 +69,21 @@ TOOL_ALIASES: dict[str, str] = {
     "vscodium": "vscode",
     "claude": "claude",
     "claude-code": "claude",
+    "cline": "cline",
+    "claude-dev": "cline",
+    "roocode": "roocode",
+    "roo": "roocode",
+    "roo-code": "roocode",
+    "continue": "continue",
+    "continue.dev": "continue",
+    "lingma": "lingma",
+    "tongyi": "lingma",
+    "tongyi-lingma": "lingma",
+    "aider": "aider",
+    "zed": "zed",
+    "opencode": "opencode",
+    "gemini": "gemini",
+    "gemini-cli": "gemini",
 }
 
 VSCODE_TOOL_APP_DIRS: dict[str, tuple[str, ...]] = {
@@ -201,15 +223,44 @@ def _paths_match(a: str | None, b: str | None) -> bool:
     return bool(_path_variants(a) & _path_variants(b))
 
 
-def expand_archive_variants(path: str) -> list[str]:
-    """Return unarchived path variants if *path* contains /archive/ or /archived/."""
+def default_session_gap_ms() -> int:
+    env = os.environ.get("PROMPTS_SESSION_GAP")
+    if env:
+        try:
+            mins = float(env)
+            if mins > 0:
+                return int(round(mins * 60_000))
+        except ValueError:
+            pass
+    return SESSION_GAP_MS
+
+
+def effective_archive_names(extra: Sequence[str] | None = None) -> frozenset[str]:
+    names = set(ARCHIVE_DIR_NAMES)
+    env = os.environ.get("PROMPTS_ARCHIVE_DIRS", "")
+    for part in env.split(","):
+        if part.strip():
+            names.add(part.strip().lower())
+    if extra:
+        for item in extra:
+            if item.strip():
+                names.add(item.strip().lower())
+    return frozenset(names)
+
+
+def expand_archive_variants(
+    path: str,
+    archive_names: Sequence[str] | None = None,
+) -> list[str]:
+    """Return unarchived path variants if *path* contains an archive segment."""
+    arch_set = effective_archive_names(archive_names)
     variants: list[str] = []
     seen: set[str] = set()
     for base in (os.path.normpath(os.path.abspath(path)), os.path.normpath(os.path.realpath(path))):
         parts = list(Path(base).parts)
         archive_indices = [
             idx for idx, part in enumerate(parts)
-            if idx > 0 and part.lower() in ARCHIVE_DIR_NAMES
+            if idx > 0 and part.lower() in arch_set
         ]
         if not archive_indices:
             continue
@@ -229,12 +280,16 @@ def expand_archive_variants(path: str) -> list[str]:
     return variants
 
 
-def resolve_workspace_dirs(workspace_dirs: Sequence[str] | None) -> tuple[str, list[str]]:
+def resolve_workspace_dirs(
+    workspace_dirs: Sequence[str] | None,
+    archive_names: Sequence[str] | None = None,
+) -> tuple[str, list[str]]:
     """Resolve primary workspace dir and full deduplicated lookup dir list.
 
     The first directory is primary (default destination for saving `.vibe/`).
     If the primary (or any listed) directory contains `/archive/` or `/archived/`
-    in its path, its unarchived variant is automatically added to the lookup list.
+    (or custom `--archive-dir` names) in its path, its unarchived variant is
+    automatically added to the lookup list.
     """
     raw = list(workspace_dirs) if workspace_dirs else [os.getcwd()]
     primary = os.path.normpath(os.path.abspath(raw[0]))
@@ -248,11 +303,11 @@ def resolve_workspace_dirs(workspace_dirs: Sequence[str] | None) -> tuple[str, l
             lookup.append(norm)
 
     _add(primary)
-    for v in expand_archive_variants(primary):
+    for v in expand_archive_variants(primary, archive_names=archive_names):
         _add(v)
     for extra in raw[1:]:
         _add(extra)
-        for v in expand_archive_variants(extra):
+        for v in expand_archive_variants(extra, archive_names=archive_names):
             _add(v)
     return primary, lookup
 
@@ -361,8 +416,16 @@ from prompts_cache import (  # noqa: E402, F401
     search_prompts,
 )
 from prompts_markdown import (  # noqa: E402, F401
-    export_prompts_to_markdown,
     format_session_markdown,
     parse_session_markdown,
+)
+from prompts_store import (  # noqa: E402, F401
+    export_prompts_to_markdown,
     read_prompts_from_markdown,
+    reformat_markdown_path,
+)
+from prompts_ops import (  # noqa: E402, F401
+    compute_stats,
+    format_stats,
+    install_git_hook,
 )

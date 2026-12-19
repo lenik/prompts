@@ -1,3 +1,17 @@
+prompts (0.0.5) unstable; urgency=medium
+
+  * Preserve hand-edited prompts in existing Markdown files on re-export
+    (append-only deduplication)
+  * Add 'prompts install' (--uninstall) to configure git pre-commit hook
+    for automatic prompt export
+  * Add 'sync', 'stats', and 'reformat'/'compact' subcommands plus --
+    gap, --archive-dir, --yaml, and --with-responses options
+  * Expand tool adapters (Cline, Roo Code, Continue, Tongyi Lingma,
+    Aider, Zed, OpenCode, Gemini CLI) and extract attached files
+    metadata ([files:: ...])
+
+ -- Lenik (谢继雷) <lenik@bodz.net>  Sat, 19 Dec 2026 21:16:07 +0800
+
 prompts (0.0.4) unstable; urgency=medium
 
   * Move task item metadata ({ id ... } { at ... } { spend ... } and

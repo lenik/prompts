@@ -32,6 +32,9 @@ Supported tools:
 * *kiro* (Kiro)
 * *vscode* (VS Code / Copilot / VSCodium)
 * *claude* (Claude Code)
+* *cline* (Cline), *roocode* (Roo Code)
+* *continue* (Continue), *lingma* (Tongyi Lingma)
+* *aider* (Aider), *zed* (Zed), *opencode* (OpenCode), *gemini* (Gemini CLI)
 
 When project directories are moved or renamed, tools create new workspace
 storage entries and previous prompt history becomes harder to find. *prompts*
@@ -85,6 +88,22 @@ line indentation. Legacy `{ ... }` / `<!-- ... -->` annotations as well as both
 *export* [_PATH_]::
   Export prompts from detected tool caches to Markdown session files (default
   command; default directory: `.vibe`, writing `.vibe/<session-timestamp>.md`).
+  Existing files are updated append-only so manual edits are never overwritten.
+
+*sync* [_PATH_]::
+  Bidirectionally synchronize prompts between the Markdown store (default:
+  `.vibe`) and active tool caches for the primary workspace.
+
+*stats*::
+  Summarize prompt counts, date range, and total spent time by tool and
+  workspace.
+
+*install* [_PATH_]::
+  Install a git `pre-commit` hook in the target repository to automatically
+  export prompts before commits (use *--uninstall* to remove it).
+
+*reformat* [_PATH_], *compact* [_PATH_]::
+  Normalize hand-edited Markdown session files into canonical format.
 
 == Options
 
@@ -99,13 +118,26 @@ line indentation. Legacy `{ ... }` / `<!-- ... -->` annotations as well as both
   its unarchived variant is automatically added to the search list.
 
 *-t, --tool* _TOOL_::
-  Filter by tool (`cursor`, `windsurf`, `antigravity`, `chatgpt`, `codebuddy`,
-  `qoder`, `trae`, `kiro`, `vscode`, `claude`, or aliases such as `grok-build`,
-  `devin`, `codex`, `claude-code`). Default: auto-detect all tools for the
-  workspace.
+  Filter by tool (default: auto-detect all tools for the workspace).
+
+*--gap* _MIN_::
+  Session split gap in minutes for unassigned prompts (default: `120`).
+
+*--archive-dir* _NAME_::
+  Additional archive directory name to auto-expand alongside `archive` and
+  `archived` (repeatable).
+
+*--yaml*::
+  Emit YAML frontmatter (`---`) in exported or reformatted Markdown files.
+
+*--with-responses*::
+  Include assistant responses from Cursor agent transcripts when available.
+
+*--uninstall*::
+  Remove the git `pre-commit` hook installed by *install*.
 
 *--json*::
-  Output results as JSON (for *list* and *find*).
+  Output results as JSON (for *list*, *find*, and *stats*).
 
 *-s, --case-sensitive*::
   Use case-sensitive matching for *find*.

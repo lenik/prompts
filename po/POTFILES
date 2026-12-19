@@ -4,4 +4,7 @@ src/prompts_cache.py
 src/prompts_vscode.py
 src/prompts_chatgpt.py
 src/prompts_claude.py
+src/prompts_agents.py
 src/prompts_markdown.py
+src/prompts_store.py
+src/prompts_ops.py

@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: prompts\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 19:50+0800\n"
+"POT-Creation-Date: 2026-12-19 21:12+0800\n"
 "PO-Revision-Date: 2026-12-19 19:30+0800\n"
 "Last-Translator: Lenik <prompts@bodz.net>\n"
 "Language-Team: none\n"
@@ -11,7 +11,8 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/prompts.py:44
+#: src/prompts.py:49
+#, python-brace-format
 msgid ""
 "Usage: prompts [OPTION]... [COMMAND] [ARG]...\n"
 "Read and write AI tool caches for user prompts.\n"
@@ -21,145 +22,186 @@ msgstr ""
 "பயனர் தூண்டல்களுக்கான AI கருவி இடையகங்களைப் படித்து எழுதுங்கள்.\n"
 "ஆதரிக்கப்படும் கருவிகள்: {tools}.\n"
 
-#: src/prompts.py:49
+#: src/prompts.py:54
 msgid "Commands:\n"
 msgstr "கட்டளைகள்:\n"
 
-#: src/prompts.py:51
+#: src/prompts.py:56
 msgid "list prompts from detected tool caches\n"
 msgstr "கண்டறியப்பட்ட கருவி இடையகங்களிலிருந்து தூண்டல்களைப் பட்டியலிடு\n"
 
-#: src/prompts.py:53
+#: src/prompts.py:58
 msgid "search prompts across detected tool caches\n"
 msgstr "கண்டறியப்பட்ட கருவி இடையகங்களில் தூண்டல்களைத் தேடு\n"
 
-#: src/prompts.py:55
+#: src/prompts.py:60
 #, python-brace-format
 msgid "import from Markdown file/dir (default: {path})\n"
 msgstr "Markdown கோப்பு/அடைவிலிருந்து இறக்குமதி செய் (இயல்புநிலை: {path})\n"
 
-#: src/prompts.py:57
+#: src/prompts.py:62
 #, python-brace-format
 msgid "export to Markdown session files (default command; default: {path})\n"
 msgstr "Markdown அமர்வுக் கோப்புகளுக்கு ஏற்றுமதி செய் (இயல்புநிலைக் கட்டளை; இயல்புநிலை: {path})\n"
 
-#: src/prompts.py:59
+#: src/prompts.py:64
+msgid "bidirectional sync between Markdown store and tool caches\n"
+msgstr "Markdown களஞ்சியம் மற்றும் கருவி தற்காலிக சேமிப்புகளுக்கு இடையே இருவழி ஒத்திசைவு\n"
+
+#: src/prompts.py:66
+msgid "summarize prompt counts, date range, and spent time\n"
+msgstr "தூண்டல் எண்ணிக்கை, தேதி வரம்பு மற்றும் செலவிட்ட நேரத்தை சுருக்கு\n"
+
+#: src/prompts.py:68
+msgid "configure git pre-commit hook to auto-export prompts\n"
+msgstr "தூண்டல்களை தானாக ஏற்றுமதி செய்ய git pre-commit ஹூக்கை அமை\n"
+
+#: src/prompts.py:70
+msgid "normalize Markdown session files (alias: compact)\n"
+msgstr "Markdown அமர்வு கோப்புகளை தரப்படுத்து (மாற்றுப்பெயர்: compact)\n"
+
+#: src/prompts.py:72
 msgid "Options:\n"
 msgstr "விருப்பங்கள்:\n"
 
-#: src/prompts.py:61
+#: src/prompts.py:74
 msgid "include all workspaces in detected tool caches\n"
 msgstr "கண்டறியப்பட்ட கருவி இடையகங்களில் உள்ள அனைத்து பணியிடங்களையும் சேர்\n"
 
-#: src/prompts.py:63
+#: src/prompts.py:76
 msgid "workspace directory (repeatable; first is primary, others are history refs)\n"
 msgstr "பணியிட அடைவு (பலமுறை கொடுக்கலாம்; முதலாவது முதன்மை, மற்றவை வரலாற்று குறிப்புகள்)\n"
 
-#: src/prompts.py:65
+#: src/prompts.py:78
 #, python-brace-format
 msgid "filter by tool ({tools}); default: auto-detect\n"
 msgstr "கருவி வாரியாக வடிகட்டு ({tools}); இயல்புநிலை: தானியங்கி கண்டறிதல்\n"
 
-#: src/prompts.py:67
-msgid "output results as JSON (for list/find)\n"
-msgstr "முடிவுகளை JSON வடிவில் வெளியிடு (list/find க்கு)\n"
+#: src/prompts.py:80
+msgid "session split gap in minutes (default: 120)\n"
+msgstr "நிமிடங்களில் அமர்வு பிரிப்பு இடைவெளி (இயல்புநிலை: 120)\n"
 
-#: src/prompts.py:69
+#: src/prompts.py:82
+msgid "additional archive directory name for auto-lookup (repeatable)\n"
+msgstr "தானியங்கி தேடலுக்கான கூடுதல் ஆவணக் கோப்பகப் பெயர் (மீண்டும் குறிப்பிடலாம்)\n"
+
+#: src/prompts.py:84
+msgid "use YAML frontmatter in exported/reformatted Markdown files\n"
+msgstr "ஏற்றுமதி/மறுவடிவமைக்கப்பட்ட Markdown கோப்புகளில் YAML frontmatter பயன்படுத்து\n"
+
+#: src/prompts.py:86
+msgid "include assistant responses from transcripts when available\n"
+msgstr "கிடைக்கும்போது உரையாடல் பதிவுகளிலிருந்து உதவியாளர் பதில்களைச் சேர்\n"
+
+#: src/prompts.py:88
+msgid "remove git pre-commit hook (for install)\n"
+msgstr "git pre-commit ஹூக்கை அகற்று (install க்காக)\n"
+
+#: src/prompts.py:90
+msgid "output results as JSON (for list/find/stats)\n"
+msgstr "முடிவுகளை JSON வடிவில் வெளியிடு (list/find/stats க்கு)\n"
+
+#: src/prompts.py:92
 msgid "case-sensitive matching for find\n"
 msgstr "find க்கு எழுத்து வகை வேறுபாட்டுடன் பொருத்துதல்\n"
 
-#: src/prompts.py:71
+#: src/prompts.py:94
 msgid "repeat for more verbose loggings\n"
 msgstr "மேலும் விரிவான பதிவுகளுக்கு மீண்டும் பயன்படுத்து\n"
 
-#: src/prompts.py:73
+#: src/prompts.py:96
 msgid "show less logging messages\n"
 msgstr "குறைவான பதிவுச் செய்திகளைக் காட்டு\n"
 
-#: src/prompts.py:75
+#: src/prompts.py:98
 msgid "display this help and exit\n"
 msgstr "இந்த உதவியைக் காட்டி வெளியேறு\n"
 
-#: src/prompts.py:77
+#: src/prompts.py:100
 msgid "output version information and exit\n"
 msgstr "பதிப்புத் தகவலைக் காட்டி வெளியேறு\n"
 
-#: src/prompts.py:79
+#: src/prompts.py:102
 #, python-brace-format
 msgid "Report bugs to: <{email}>\n"
 msgstr "பிழைகளைத் தெரிவிக்க: <{email}>\n"
 
-#: src/prompts.py:84
+#: src/prompts.py:107
 #, python-brace-format
 msgid "Copyright (C) {year} {author}\n"
 msgstr "பதிப்புரிமை (C) {year} {author}\n"
 
-#: src/prompts.py:85
+#: src/prompts.py:108
 msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 msgstr "உரிமம் AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 
-#: src/prompts.py:86
+#: src/prompts.py:109
 msgid "This is free software: you are free to change and redistribute it.\n"
 msgstr "இது கட்டற்ற மென்பொருள்: இதை மாற்றவும் மறுபகிர்வு செய்யவும் உங்களுக்கு உரிமை உள்ளது.\n"
 
-#: src/prompts.py:87
+#: src/prompts.py:110
 msgid "This project opposes AI exploitation and AI hegemony.\n"
 msgstr "இந்தத் திட்டம் AI சுரண்டலையும் AI மேலாதிக்கத்தையும் எதிர்க்கிறது.\n"
 
-#: src/prompts.py:90
+#: src/prompts.py:113
 msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
 msgstr "இந்தத் திட்டம் சிந்தனையற்ற MIT-பாணி உரிமத்தையும் அரசியல் அறியாமையான BSD-பாணி உரிமத்தையும் நிராகரிக்கிறது.\n"
 
-#: src/prompts.py:94
+#: src/prompts.py:117
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
 msgstr "சட்டம் அனுமதிக்கும் அளவிற்கு எந்தவொரு உத்தரவாதமும் இல்லை.\n"
 
-#: src/prompts.py:162 src/prompts.py:173
+#: src/prompts.py:205 src/prompts.py:216 src/prompts.py:227 src/prompts.py:253
 #, python-brace-format
 msgid "{prog}: option '{opt}' requires an argument"
 msgstr "{prog}: '{opt}' விருப்பத்திற்கு ஒரு அளவுரு தேவை"
 
-#: src/prompts.py:195
+#: src/prompts.py:275
 #, python-brace-format
 msgid "{prog}: unrecognized option '{opt}'"
 msgstr "{prog}: அறியப்படாத விருப்பம் '{opt}'"
 
-#: src/prompts.py:219
+#: src/prompts.py:304
 #, python-brace-format
 msgid "{prog}: unexpected argument for list: {arg}"
 msgstr "{prog}: list க்கு எதிர்பாராத அளவுரு: {arg}"
 
-#: src/prompts.py:232
+#: src/prompts.py:319
 #, python-brace-format
 msgid "{prog}: find requires a PATTERN argument"
 msgstr "{prog}: find க்கு ஒரு PATTERN அளவுரு தேவை"
 
-#: src/prompts.py:258
-#, python-brace-format
-msgid "Exported {inserted} prompt(s) to {path} ({files} file(s) updated, {skipped} already present)"
-msgstr "{inserted} தூண்டல்கள் {path} க்கு ஏற்றுமதி செய்யப்பட்டன ({files} கோப்புகள் புதுப்பிக்கப்பட்டன, {skipped} ஏற்கனவே இருந்தன)"
-
-#: src/prompts.py:269
+#: src/prompts.py:366 src/prompts.py:401
 #, python-brace-format
 msgid "{prog}: path not found: {path}"
 msgstr "{prog}: பாதை கிடைக்கவில்லை: {path}"
 
-#: src/prompts.py:272
+#: src/prompts.py:390
+#, python-brace-format
+msgid "Exported {inserted} prompt(s) to {path} ({files} file(s) updated, {skipped} already present)"
+msgstr "{inserted} தூண்டல்கள் {path} க்கு ஏற்றுமதி செய்யப்பட்டன ({files} கோப்புகள் புதுப்பிக்கப்பட்டன, {skipped} ஏற்கனவே இருந்தன)"
+
+#: src/prompts.py:404
 #, python-brace-format
 msgid "{prog}: failed to read {path}: {err}"
 msgstr "{prog}: {path} ஐப் படிக்க முடியவில்லை: {err}"
 
-#: src/prompts.py:284
+#: src/prompts.py:416
 #, python-brace-format
 msgid "{prog}: no tool workspace cache found for {path}"
 msgstr "{prog}: {path} க்கான கருவி பணியிட இடையகம் கிடைக்கவில்லை"
 
-#: src/prompts.py:301
+#: src/prompts.py:433
 #, python-brace-format
 msgid "Imported {prompts} prompt(s) and {gens} generation(s) from {path} into {ws} ({tools})"
 msgstr "{path} இலிருந்து {prompts} தூண்டல்கள் மற்றும் {gens} உருவாக்கங்கள் {ws} ({tools}) க்கு இறக்குமதி செய்யப்பட்டன"
 
-#: src/prompts.py:311
+#: src/prompts.py:476
+#, python-brace-format
+msgid "Synced {path}: exported {inserted} ({files} file(s), {skipped} skipped), imported {prompts} prompt(s) / {gens} generation(s)"
+msgstr "{path} ஒத்திசைக்கப்பட்டது: ஏற்றுமதி {inserted} ({files} கோப்பு, {skipped} தவிர்க்கப்பட்டது), இறக்குமதி {prompts} தூண்டல் / {gens} உருவாக்கம்"
+
+#: src/prompts.py:487
 #, python-brace-format
 msgid "{prog}: unknown command '{cmd}'"
 msgstr "{prog}: அறியப்படாத கட்டளை '{cmd}'"

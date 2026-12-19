@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: prompts\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 19:50+0800\n"
+"POT-Creation-Date: 2026-12-19 21:12+0800\n"
 "PO-Revision-Date: 2026-12-19 19:30+0800\n"
 "Last-Translator: Lenik <prompts@bodz.net>\n"
 "Language-Team: none\n"
@@ -11,7 +11,8 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/prompts.py:44
+#: src/prompts.py:49
+#, python-brace-format
 msgid ""
 "Usage: prompts [OPTION]... [COMMAND] [ARG]...\n"
 "Read and write AI tool caches for user prompts.\n"
@@ -21,145 +22,186 @@ msgstr ""
 "讀取和寫入 AI 工具快取中的使用者提示詞。\n"
 "支援的工具：{tools}。\n"
 
-#: src/prompts.py:49
+#: src/prompts.py:54
 msgid "Commands:\n"
 msgstr "命令：\n"
 
-#: src/prompts.py:51
+#: src/prompts.py:56
 msgid "list prompts from detected tool caches\n"
 msgstr "列出偵測到的工具快取中的提示詞\n"
 
-#: src/prompts.py:53
+#: src/prompts.py:58
 msgid "search prompts across detected tool caches\n"
 msgstr "在偵測到的工具快取中搜尋提示詞\n"
 
-#: src/prompts.py:55
+#: src/prompts.py:60
 #, python-brace-format
 msgid "import from Markdown file/dir (default: {path})\n"
 msgstr "從 Markdown 檔案或目錄匯入（預設：{path}）\n"
 
-#: src/prompts.py:57
+#: src/prompts.py:62
 #, python-brace-format
 msgid "export to Markdown session files (default command; default: {path})\n"
 msgstr "匯出為 Markdown 工作階段檔案（預設命令；預設：{path}）\n"
 
-#: src/prompts.py:59
+#: src/prompts.py:64
+msgid "bidirectional sync between Markdown store and tool caches\n"
+msgstr "在 Markdown 儲存庫與工具快取之間雙向同步\n"
+
+#: src/prompts.py:66
+msgid "summarize prompt counts, date range, and spent time\n"
+msgstr "彙總提示詞數量、日期範圍與耗時\n"
+
+#: src/prompts.py:68
+msgid "configure git pre-commit hook to auto-export prompts\n"
+msgstr "設定 git pre-commit 掛鉤以在提交前自動匯出提示詞\n"
+
+#: src/prompts.py:70
+msgid "normalize Markdown session files (alias: compact)\n"
+msgstr "規範化 Markdown 工作階段檔案（別名：compact）\n"
+
+#: src/prompts.py:72
 msgid "Options:\n"
 msgstr "選項：\n"
 
-#: src/prompts.py:61
+#: src/prompts.py:74
 msgid "include all workspaces in detected tool caches\n"
 msgstr "包含偵測到的工具快取中的所有工作區\n"
 
-#: src/prompts.py:63
+#: src/prompts.py:76
 msgid "workspace directory (repeatable; first is primary, others are history refs)\n"
 msgstr "工作區目錄（可重複指定；第一個為主目錄，其餘為歷史參考路徑）\n"
 
-#: src/prompts.py:65
+#: src/prompts.py:78
 #, python-brace-format
 msgid "filter by tool ({tools}); default: auto-detect\n"
 msgstr "依工具篩選（{tools}）；預設：自動偵測\n"
 
-#: src/prompts.py:67
-msgid "output results as JSON (for list/find)\n"
-msgstr "以 JSON 格式輸出結果（用於 list/find）\n"
+#: src/prompts.py:80
+msgid "session split gap in minutes (default: 120)\n"
+msgstr "工作階段切分時間間隔（分鐘，預設：120）\n"
 
-#: src/prompts.py:69
+#: src/prompts.py:82
+msgid "additional archive directory name for auto-lookup (repeatable)\n"
+msgstr "用於自動查找的額外封存目錄名稱（可重複）\n"
+
+#: src/prompts.py:84
+msgid "use YAML frontmatter in exported/reformatted Markdown files\n"
+msgstr "在匯出或重新格式化的 Markdown 檔案中使用 YAML frontmatter\n"
+
+#: src/prompts.py:86
+msgid "include assistant responses from transcripts when available\n"
+msgstr "可用時從對話紀錄中包含助手回覆\n"
+
+#: src/prompts.py:88
+msgid "remove git pre-commit hook (for install)\n"
+msgstr "移除 git pre-commit 掛鉤（用於 install）\n"
+
+#: src/prompts.py:90
+msgid "output results as JSON (for list/find/stats)\n"
+msgstr "以 JSON 格式輸出結果（用於 list/find/stats）\n"
+
+#: src/prompts.py:92
 msgid "case-sensitive matching for find\n"
 msgstr "find 搜尋時區分大小寫\n"
 
-#: src/prompts.py:71
+#: src/prompts.py:94
 msgid "repeat for more verbose loggings\n"
 msgstr "重複使用以輸出更多詳細日誌\n"
 
-#: src/prompts.py:73
+#: src/prompts.py:96
 msgid "show less logging messages\n"
 msgstr "顯示較少的日誌訊息\n"
 
-#: src/prompts.py:75
+#: src/prompts.py:98
 msgid "display this help and exit\n"
 msgstr "顯示此說明並結束\n"
 
-#: src/prompts.py:77
+#: src/prompts.py:100
 msgid "output version information and exit\n"
 msgstr "輸出版本資訊並結束\n"
 
-#: src/prompts.py:79
+#: src/prompts.py:102
 #, python-brace-format
 msgid "Report bugs to: <{email}>\n"
 msgstr "回報問題至：<{email}>\n"
 
-#: src/prompts.py:84
+#: src/prompts.py:107
 #, python-brace-format
 msgid "Copyright (C) {year} {author}\n"
 msgstr "版權所有 (C) {year} {author}\n"
 
-#: src/prompts.py:85
+#: src/prompts.py:108
 msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 msgstr "授權條款 AGPL-3.0-or-later：<https://www.gnu.org/licenses/agpl-3.0.html>\n"
 
-#: src/prompts.py:86
+#: src/prompts.py:109
 msgid "This is free software: you are free to change and redistribute it.\n"
 msgstr "這是自由軟體：您可以自由修改並重新散佈。\n"
 
-#: src/prompts.py:87
+#: src/prompts.py:110
 msgid "This project opposes AI exploitation and AI hegemony.\n"
 msgstr "本專案反對 AI 剝削與 AI 霸權。\n"
 
-#: src/prompts.py:90
+#: src/prompts.py:113
 msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
 msgstr "本專案拒絕盲目的 MIT 式授權條款與政治天真的 BSD 式授權條款。\n"
 
-#: src/prompts.py:94
+#: src/prompts.py:117
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
 msgstr "在法律允許範圍內，不提供任何擔保。\n"
 
-#: src/prompts.py:162 src/prompts.py:173
+#: src/prompts.py:205 src/prompts.py:216 src/prompts.py:227 src/prompts.py:253
 #, python-brace-format
 msgid "{prog}: option '{opt}' requires an argument"
 msgstr "{prog}：選項 '{opt}' 需要一個引數"
 
-#: src/prompts.py:195
+#: src/prompts.py:275
 #, python-brace-format
 msgid "{prog}: unrecognized option '{opt}'"
 msgstr "{prog}：無法辨識的選項 '{opt}'"
 
-#: src/prompts.py:219
+#: src/prompts.py:304
 #, python-brace-format
 msgid "{prog}: unexpected argument for list: {arg}"
 msgstr "{prog}：list 命令不接受多餘引數：{arg}"
 
-#: src/prompts.py:232
+#: src/prompts.py:319
 #, python-brace-format
 msgid "{prog}: find requires a PATTERN argument"
 msgstr "{prog}：find 需要一個 PATTERN 引數"
 
-#: src/prompts.py:258
-#, python-brace-format
-msgid "Exported {inserted} prompt(s) to {path} ({files} file(s) updated, {skipped} already present)"
-msgstr "已匯出 {inserted} 筆提示詞至 {path}（更新 {files} 個檔案，{skipped} 筆已存在）"
-
-#: src/prompts.py:269
+#: src/prompts.py:366 src/prompts.py:401
 #, python-brace-format
 msgid "{prog}: path not found: {path}"
 msgstr "{prog}：找不到路徑：{path}"
 
-#: src/prompts.py:272
+#: src/prompts.py:390
+#, python-brace-format
+msgid "Exported {inserted} prompt(s) to {path} ({files} file(s) updated, {skipped} already present)"
+msgstr "已匯出 {inserted} 筆提示詞至 {path}（更新 {files} 個檔案，{skipped} 筆已存在）"
+
+#: src/prompts.py:404
 #, python-brace-format
 msgid "{prog}: failed to read {path}: {err}"
 msgstr "{prog}：讀取 {path} 失敗：{err}"
 
-#: src/prompts.py:284
+#: src/prompts.py:416
 #, python-brace-format
 msgid "{prog}: no tool workspace cache found for {path}"
 msgstr "{prog}：找不到 {path} 對應的工具工作區快取"
 
-#: src/prompts.py:301
+#: src/prompts.py:433
 #, python-brace-format
 msgid "Imported {prompts} prompt(s) and {gens} generation(s) from {path} into {ws} ({tools})"
 msgstr "已從 {path} 匯入 {prompts} 筆提示詞和 {gens} 筆生成記錄至 {ws}（{tools}）"
 
-#: src/prompts.py:311
+#: src/prompts.py:476
+#, python-brace-format
+msgid "Synced {path}: exported {inserted} ({files} file(s), {skipped} skipped), imported {prompts} prompt(s) / {gens} generation(s)"
+msgstr "已同步 {path}：匯出 {inserted} 筆（更新 {files} 個檔案，略過 {skipped} 筆），匯入 {prompts} 筆提示詞 / {gens} 筆生成紀錄"
+
+#: src/prompts.py:487
 #, python-brace-format
 msgid "{prog}: unknown command '{cmd}'"
 msgstr "{prog}：未知命令 '{cmd}'"

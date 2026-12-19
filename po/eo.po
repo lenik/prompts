@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: prompts\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 19:50+0800\n"
+"POT-Creation-Date: 2026-12-19 21:12+0800\n"
 "PO-Revision-Date: 2026-12-19 19:30+0800\n"
 "Last-Translator: Lenik <prompts@bodz.net>\n"
 "Language-Team: none\n"
@@ -11,7 +11,8 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/prompts.py:44
+#: src/prompts.py:49
+#, python-brace-format
 msgid ""
 "Usage: prompts [OPTION]... [COMMAND] [ARG]...\n"
 "Read and write AI tool caches for user prompts.\n"
@@ -21,145 +22,186 @@ msgstr ""
 "Legi kaj skribi kaŝmemorojn de AI-iloj por uzantaj instigoj.\n"
 "Subtenataj iloj: {tools}.\n"
 
-#: src/prompts.py:49
+#: src/prompts.py:54
 msgid "Commands:\n"
 msgstr "Komandoj:\n"
 
-#: src/prompts.py:51
+#: src/prompts.py:56
 msgid "list prompts from detected tool caches\n"
 msgstr "listigi instigojn el detektitaj il-kaŝmemoroj\n"
 
-#: src/prompts.py:53
+#: src/prompts.py:58
 msgid "search prompts across detected tool caches\n"
 msgstr "serĉi instigojn en detektitaj il-kaŝmemoroj\n"
 
-#: src/prompts.py:55
+#: src/prompts.py:60
 #, python-brace-format
 msgid "import from Markdown file/dir (default: {path})\n"
 msgstr "importi el Markdown-dosiero/dosierujo (defaŭlte: {path})\n"
 
-#: src/prompts.py:57
+#: src/prompts.py:62
 #, python-brace-format
 msgid "export to Markdown session files (default command; default: {path})\n"
 msgstr "eksporti al Markdown-seancdosieroj (defaŭlta komando; defaŭlte: {path})\n"
 
-#: src/prompts.py:59
+#: src/prompts.py:64
+msgid "bidirectional sync between Markdown store and tool caches\n"
+msgstr "dudirekta sinkronigo inter Markdown-konservejo kaj ilaj kaŝmemoroj\n"
+
+#: src/prompts.py:66
+msgid "summarize prompt counts, date range, and spent time\n"
+msgstr "resumi nombron de petoj, datintervalon kaj elspezitan tempon\n"
+
+#: src/prompts.py:68
+msgid "configure git pre-commit hook to auto-export prompts\n"
+msgstr "agordi git pre-commit-hokon por aŭtomate eksporti petojn\n"
+
+#: src/prompts.py:70
+msgid "normalize Markdown session files (alias: compact)\n"
+msgstr "normigi Markdown-seancdosierojn (alinomo: compact)\n"
+
+#: src/prompts.py:72
 msgid "Options:\n"
 msgstr "Opcioj:\n"
 
-#: src/prompts.py:61
+#: src/prompts.py:74
 msgid "include all workspaces in detected tool caches\n"
 msgstr "inkludi ĉiujn laborkampojn en detektitaj il-kaŝmemoroj\n"
 
-#: src/prompts.py:63
+#: src/prompts.py:76
 msgid "workspace directory (repeatable; first is primary, others are history refs)\n"
 msgstr "laborkampa dosierujo (ripetebla; unua estas ĉefa, aliaj estas historiaj referencoj)\n"
 
-#: src/prompts.py:65
+#: src/prompts.py:78
 #, python-brace-format
 msgid "filter by tool ({tools}); default: auto-detect\n"
 msgstr "filtri laŭ ilo ({tools}); defaŭlte: aŭtomata detekto\n"
 
-#: src/prompts.py:67
-msgid "output results as JSON (for list/find)\n"
-msgstr "eligi rezultojn kiel JSON (por list/find)\n"
+#: src/prompts.py:80
+msgid "session split gap in minutes (default: 120)\n"
+msgstr "seancodivida intervalo en minutoj (defaŭlte: 120)\n"
 
-#: src/prompts.py:69
+#: src/prompts.py:82
+msgid "additional archive directory name for auto-lookup (repeatable)\n"
+msgstr "aldona arkivdosieruja nomo por aŭtomata serĉo (ripetebla)\n"
+
+#: src/prompts.py:84
+msgid "use YAML frontmatter in exported/reformatted Markdown files\n"
+msgstr "uzi YAML-antaŭtekston en eksportitaj/reformatitaj Markdown-dosieroj\n"
+
+#: src/prompts.py:86
+msgid "include assistant responses from transcripts when available\n"
+msgstr "inkluzivi respondojn de la asistanto el transskriboj kiam disponeblaj\n"
+
+#: src/prompts.py:88
+msgid "remove git pre-commit hook (for install)\n"
+msgstr "forigi git pre-commit-hokon (por install)\n"
+
+#: src/prompts.py:90
+msgid "output results as JSON (for list/find/stats)\n"
+msgstr "eligi rezultojn kiel JSON (por list/find/stats)\n"
+
+#: src/prompts.py:92
 msgid "case-sensitive matching for find\n"
 msgstr "uskledistinga kongruado por find\n"
 
-#: src/prompts.py:71
+#: src/prompts.py:94
 msgid "repeat for more verbose loggings\n"
 msgstr "ripetu por pli detalaj protokoloj\n"
 
-#: src/prompts.py:73
+#: src/prompts.py:96
 msgid "show less logging messages\n"
 msgstr "montri malpli da protokolmesaĝoj\n"
 
-#: src/prompts.py:75
+#: src/prompts.py:98
 msgid "display this help and exit\n"
 msgstr "montri ĉi tiun helpon kaj eliri\n"
 
-#: src/prompts.py:77
+#: src/prompts.py:100
 msgid "output version information and exit\n"
 msgstr "montri versiajn informojn kaj eliri\n"
 
-#: src/prompts.py:79
+#: src/prompts.py:102
 #, python-brace-format
 msgid "Report bugs to: <{email}>\n"
 msgstr "Raporti cimojn al: <{email}>\n"
 
-#: src/prompts.py:84
+#: src/prompts.py:107
 #, python-brace-format
 msgid "Copyright (C) {year} {author}\n"
 msgstr "Kopirajto (C) {year} {author}\n"
 
-#: src/prompts.py:85
+#: src/prompts.py:108
 msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 msgstr "Permesilo AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 
-#: src/prompts.py:86
+#: src/prompts.py:109
 msgid "This is free software: you are free to change and redistribute it.\n"
 msgstr "Ĉi tio estas libera programaro: vi rajtas libere ŝanĝi kaj redistribui ĝin.\n"
 
-#: src/prompts.py:87
+#: src/prompts.py:110
 msgid "This project opposes AI exploitation and AI hegemony.\n"
 msgstr "Ĉi tiu projekto kontraŭas AI-ekspluatadon kaj AI-hegemonion.\n"
 
-#: src/prompts.py:90
+#: src/prompts.py:113
 msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
 msgstr "Ĉi tiu projekto malakceptas senpripensan MIT-permesiladon kaj politike naivan BSD-permesiladon.\n"
 
-#: src/prompts.py:94
+#: src/prompts.py:117
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
 msgstr "Ekzistas NENIU GARANTIO, laŭ la limoj permesitaj de leĝo.\n"
 
-#: src/prompts.py:162 src/prompts.py:173
+#: src/prompts.py:205 src/prompts.py:216 src/prompts.py:227 src/prompts.py:253
 #, python-brace-format
 msgid "{prog}: option '{opt}' requires an argument"
 msgstr "{prog}: opcio '{opt}' postulas argumenton"
 
-#: src/prompts.py:195
+#: src/prompts.py:275
 #, python-brace-format
 msgid "{prog}: unrecognized option '{opt}'"
 msgstr "{prog}: nekonata opcio '{opt}'"
 
-#: src/prompts.py:219
+#: src/prompts.py:304
 #, python-brace-format
 msgid "{prog}: unexpected argument for list: {arg}"
 msgstr "{prog}: neatendita argumento por list: {arg}"
 
-#: src/prompts.py:232
+#: src/prompts.py:319
 #, python-brace-format
 msgid "{prog}: find requires a PATTERN argument"
 msgstr "{prog}: find postulas argumenton PATTERN"
 
-#: src/prompts.py:258
-#, python-brace-format
-msgid "Exported {inserted} prompt(s) to {path} ({files} file(s) updated, {skipped} already present)"
-msgstr "Eksportis {inserted} instigo(j)n al {path} ({files} dosiero(j) ĝisdatigitaj, {skipped} jam ĉeestis)"
-
-#: src/prompts.py:269
+#: src/prompts.py:366 src/prompts.py:401
 #, python-brace-format
 msgid "{prog}: path not found: {path}"
 msgstr "{prog}: vojo ne trovita: {path}"
 
-#: src/prompts.py:272
+#: src/prompts.py:390
+#, python-brace-format
+msgid "Exported {inserted} prompt(s) to {path} ({files} file(s) updated, {skipped} already present)"
+msgstr "Eksportis {inserted} instigo(j)n al {path} ({files} dosiero(j) ĝisdatigitaj, {skipped} jam ĉeestis)"
+
+#: src/prompts.py:404
 #, python-brace-format
 msgid "{prog}: failed to read {path}: {err}"
 msgstr "{prog}: malsukcesis legi {path}: {err}"
 
-#: src/prompts.py:284
+#: src/prompts.py:416
 #, python-brace-format
 msgid "{prog}: no tool workspace cache found for {path}"
 msgstr "{prog}: neniu il-laborkampa kaŝmemoro trovita por {path}"
 
-#: src/prompts.py:301
+#: src/prompts.py:433
 #, python-brace-format
 msgid "Imported {prompts} prompt(s) and {gens} generation(s) from {path} into {ws} ({tools})"
 msgstr "Importis {prompts} instigo(j)n kaj {gens} generadon(jn) el {path} en {ws} ({tools})"
 
-#: src/prompts.py:311
+#: src/prompts.py:476
+#, python-brace-format
+msgid "Synced {path}: exported {inserted} ({files} file(s), {skipped} skipped), imported {prompts} prompt(s) / {gens} generation(s)"
+msgstr "Sinkronigis {path}: eksportis {inserted} ({files} dosiero(j), {skipped} preterlasitaj), importis {prompts} peto(j) / {gens} genero(j)"
+
+#: src/prompts.py:487
 #, python-brace-format
 msgid "{prog}: unknown command '{cmd}'"
 msgstr "{prog}: nekonata komando '{cmd}'"

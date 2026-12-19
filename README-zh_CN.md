@@ -14,6 +14,9 @@
 - **Kiro**（`kiro`）
 - **VS Code / Copilot / VSCodium**（`vscode`）
 - **Claude Code**（`claude`）
+- **Cline**（`cline`）/ **Roo Code**（`roocode`）
+- **Continue**（`continue`）/ **通义灵码**（`lingma`）
+- **Aider**（`aider`）/ **Zed**（`zed`）/ **OpenCode**（`opencode`）/ **Gemini CLI**（`gemini`）
 
 ## 仓库结构
 
@@ -35,14 +38,23 @@ prompts [OPTION]... [COMMAND] [ARG]...
 - `list` — 列出检测到的工具缓存中的历史提示词
 - `find PATTERN` — 在工具缓存中搜索匹配的提示词
 - `import [PATH]` — 从 Markdown 文件或目录导入提示词到当前工作区缓存（默认：`.vibe`）
-- `export [PATH]` — 导出提示词为 Markdown 会话文件（默认命令；默认目录：`.vibe`，写入 `.vibe/<session-timestamp>.md`）
+- `export [PATH]` — 导出提示词为 Markdown 会话文件（默认命令；默认目录：`.vibe`，已有文件仅追加新条目，不覆盖手动修改）
+- `sync [PATH]` — 双向同步 `.vibe` 与当前工作区工具缓存
+- `stats` — 统计提示词数量、时间范围及耗时（按工具与工作区汇总）
+- `install [PATH]` — 配置 git `pre-commit` 钩子在提交前自动导出提示词（`--uninstall` 移除）
+- `reformat [PATH]`（别名 `compact`）— 规范化手动编辑过的 Markdown 会话文件
 
 选项：
 
 - `-a`, `--all` — 扫描缓存中的所有工作区
 - `-d`, `--workspace DIR` — 指定工作区目录（可重复指定；第一个为主目录，用于默认保存 `.vibe/`，其余为历史参考路径；若路径含 `/archive/` 或 `/archived/` 会自动加入去除后的路径）
 - `-t`, `--tool TOOL` — 仅处理指定工具（默认自动检测）
-- `--json` — 以 JSON 格式输出结果（用于 `list`/`find`）
+- `--gap MIN` — 会话切分间隔（分钟，默认：`120`）
+- `--archive-dir NAME` — 额外指定归档目录名以自动补全（可重复）
+- `--yaml` — 在导出/格式化后的 Markdown 中使用 YAML frontmatter（`---`）
+- `--with-responses` — 可用时从对话记录中附加助手回复块
+- `--uninstall` — 移除 git `pre-commit` 钩子（配合 `install` 使用）
+- `--json` — 以 JSON 格式输出结果（用于 `list`/`find`/`stats`）
 - `-s`, `--case-sensitive` — `find` 使用区分大小写匹配
 - `-v`, `--verbose` — 输出更详细的日志（可重复）
 - `-q`, `--quiet` — 减少输出信息

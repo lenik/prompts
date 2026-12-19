@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: prompts\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 19:50+0800\n"
+"POT-Creation-Date: 2026-12-19 21:12+0800\n"
 "PO-Revision-Date: 2026-12-19 19:30+0800\n"
 "Last-Translator: Lenik <prompts@bodz.net>\n"
 "Language-Team: none\n"
@@ -11,7 +11,8 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/prompts.py:44
+#: src/prompts.py:49
+#, python-brace-format
 msgid ""
 "Usage: prompts [OPTION]... [COMMAND] [ARG]...\n"
 "Read and write AI tool caches for user prompts.\n"
@@ -21,145 +22,186 @@ msgstr ""
 "AI 도구 캐시에서 사용자 프롬프트를 읽고 씁니다.\n"
 "지원 도구: {tools}.\n"
 
-#: src/prompts.py:49
+#: src/prompts.py:54
 msgid "Commands:\n"
 msgstr "명령:\n"
 
-#: src/prompts.py:51
+#: src/prompts.py:56
 msgid "list prompts from detected tool caches\n"
 msgstr "감지된 도구 캐시의 프롬프트 목록 표시\n"
 
-#: src/prompts.py:53
+#: src/prompts.py:58
 msgid "search prompts across detected tool caches\n"
 msgstr "감지된 도구 캐시에서 프롬프트 검색\n"
 
-#: src/prompts.py:55
+#: src/prompts.py:60
 #, python-brace-format
 msgid "import from Markdown file/dir (default: {path})\n"
 msgstr "Markdown 파일/디렉터리에서 가져오기 (기본값: {path})\n"
 
-#: src/prompts.py:57
+#: src/prompts.py:62
 #, python-brace-format
 msgid "export to Markdown session files (default command; default: {path})\n"
 msgstr "Markdown 세션 파일로 내보내기 (기본 명령; 기본값: {path})\n"
 
-#: src/prompts.py:59
+#: src/prompts.py:64
+msgid "bidirectional sync between Markdown store and tool caches\n"
+msgstr "Markdown 저장소와 도구 캐시 간 양방향 동기화\n"
+
+#: src/prompts.py:66
+msgid "summarize prompt counts, date range, and spent time\n"
+msgstr "프롬프트 수, 날짜 범위 및 소요 시간 요약\n"
+
+#: src/prompts.py:68
+msgid "configure git pre-commit hook to auto-export prompts\n"
+msgstr "커밋 전 자동 내보내기를 위해 git pre-commit 훅 설정\n"
+
+#: src/prompts.py:70
+msgid "normalize Markdown session files (alias: compact)\n"
+msgstr "Markdown 세션 파일 정규화 (별칭: compact)\n"
+
+#: src/prompts.py:72
 msgid "Options:\n"
 msgstr "옵션:\n"
 
-#: src/prompts.py:61
+#: src/prompts.py:74
 msgid "include all workspaces in detected tool caches\n"
 msgstr "감지된 도구 캐시의 모든 작업 영역 포함\n"
 
-#: src/prompts.py:63
+#: src/prompts.py:76
 msgid "workspace directory (repeatable; first is primary, others are history refs)\n"
 msgstr "작업 영역 디렉터리 (반복 가능; 첫 번째가 기본, 나머지는 기록 참조)\n"
 
-#: src/prompts.py:65
+#: src/prompts.py:78
 #, python-brace-format
 msgid "filter by tool ({tools}); default: auto-detect\n"
 msgstr "도구별 필터링 ({tools}); 기본값: 자동 감지\n"
 
-#: src/prompts.py:67
-msgid "output results as JSON (for list/find)\n"
-msgstr "결과를 JSON 형식으로 출력 (list/find용)\n"
+#: src/prompts.py:80
+msgid "session split gap in minutes (default: 120)\n"
+msgstr "세션 분할 간격(분, 기본값: 120)\n"
 
-#: src/prompts.py:69
+#: src/prompts.py:82
+msgid "additional archive directory name for auto-lookup (repeatable)\n"
+msgstr "자동 검색용 추가 아카이브 디렉터리 이름(반복 가능)\n"
+
+#: src/prompts.py:84
+msgid "use YAML frontmatter in exported/reformatted Markdown files\n"
+msgstr "내보내거나 재포맷한 Markdown 파일에 YAML 프론트매터 사용\n"
+
+#: src/prompts.py:86
+msgid "include assistant responses from transcripts when available\n"
+msgstr "가능한 경우 대화록에서 어시스턴트 응답 포함\n"
+
+#: src/prompts.py:88
+msgid "remove git pre-commit hook (for install)\n"
+msgstr "git pre-commit 훅 제거 (install 용)\n"
+
+#: src/prompts.py:90
+msgid "output results as JSON (for list/find/stats)\n"
+msgstr "결과를 JSON 형식으로 출력 (list/find/stats 용)\n"
+
+#: src/prompts.py:92
 msgid "case-sensitive matching for find\n"
 msgstr "find 검색 시 대소문자 구분\n"
 
-#: src/prompts.py:71
+#: src/prompts.py:94
 msgid "repeat for more verbose loggings\n"
 msgstr "반복 지정 시 더 자세한 로그 출력\n"
 
-#: src/prompts.py:73
+#: src/prompts.py:96
 msgid "show less logging messages\n"
 msgstr "로그 메시지 출력 줄이기\n"
 
-#: src/prompts.py:75
+#: src/prompts.py:98
 msgid "display this help and exit\n"
 msgstr "이 도움말을 표시하고 종료\n"
 
-#: src/prompts.py:77
+#: src/prompts.py:100
 msgid "output version information and exit\n"
 msgstr "버전 정보를 출력하고 종료\n"
 
-#: src/prompts.py:79
+#: src/prompts.py:102
 #, python-brace-format
 msgid "Report bugs to: <{email}>\n"
 msgstr "버그 신고: <{email}>\n"
 
-#: src/prompts.py:84
+#: src/prompts.py:107
 #, python-brace-format
 msgid "Copyright (C) {year} {author}\n"
 msgstr "저작권 (C) {year} {author}\n"
 
-#: src/prompts.py:85
+#: src/prompts.py:108
 msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 msgstr "라이선스 AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 
-#: src/prompts.py:86
+#: src/prompts.py:109
 msgid "This is free software: you are free to change and redistribute it.\n"
 msgstr "이 프로그램은 자유 소프트웨어입니다. 자유롭게 수정하고 재배포할 수 있습니다.\n"
 
-#: src/prompts.py:87
+#: src/prompts.py:110
 msgid "This project opposes AI exploitation and AI hegemony.\n"
 msgstr "이 프로젝트는 AI 착취와 AI 패권에 반대합니다.\n"
 
-#: src/prompts.py:90
+#: src/prompts.py:113
 msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
 msgstr "이 프로젝트는 무분별한 MIT식 라이선스와 정치적으로 순진한 BSD식 라이선스를 거부합니다.\n"
 
-#: src/prompts.py:94
+#: src/prompts.py:117
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
 msgstr "법이 허용하는 범위 내에서 어떠한 보증도 제공하지 않습니다.\n"
 
-#: src/prompts.py:162 src/prompts.py:173
+#: src/prompts.py:205 src/prompts.py:216 src/prompts.py:227 src/prompts.py:253
 #, python-brace-format
 msgid "{prog}: option '{opt}' requires an argument"
 msgstr "{prog}: 옵션 '{opt}'에는 인수가 필요합니다"
 
-#: src/prompts.py:195
+#: src/prompts.py:275
 #, python-brace-format
 msgid "{prog}: unrecognized option '{opt}'"
 msgstr "{prog}: 인식할 수 없는 옵션 '{opt}'"
 
-#: src/prompts.py:219
+#: src/prompts.py:304
 #, python-brace-format
 msgid "{prog}: unexpected argument for list: {arg}"
 msgstr "{prog}: list에 예기치 않은 인수가 있습니다: {arg}"
 
-#: src/prompts.py:232
+#: src/prompts.py:319
 #, python-brace-format
 msgid "{prog}: find requires a PATTERN argument"
 msgstr "{prog}: find에는 PATTERN 인수가 필요합니다"
 
-#: src/prompts.py:258
-#, python-brace-format
-msgid "Exported {inserted} prompt(s) to {path} ({files} file(s) updated, {skipped} already present)"
-msgstr "{inserted}개의 프롬프트를 {path}(으)로 내보냈습니다 ({files}개 파일 업데이트, {skipped}개 이미 존재)"
-
-#: src/prompts.py:269
+#: src/prompts.py:366 src/prompts.py:401
 #, python-brace-format
 msgid "{prog}: path not found: {path}"
 msgstr "{prog}: 경로를 찾을 수 없습니다: {path}"
 
-#: src/prompts.py:272
+#: src/prompts.py:390
+#, python-brace-format
+msgid "Exported {inserted} prompt(s) to {path} ({files} file(s) updated, {skipped} already present)"
+msgstr "{inserted}개의 프롬프트를 {path}(으)로 내보냈습니다 ({files}개 파일 업데이트, {skipped}개 이미 존재)"
+
+#: src/prompts.py:404
 #, python-brace-format
 msgid "{prog}: failed to read {path}: {err}"
 msgstr "{prog}: {path} 읽기 실패: {err}"
 
-#: src/prompts.py:284
+#: src/prompts.py:416
 #, python-brace-format
 msgid "{prog}: no tool workspace cache found for {path}"
 msgstr "{prog}: {path}에 대한 도구 작업 영역 캐시를 찾을 수 없습니다"
 
-#: src/prompts.py:301
+#: src/prompts.py:433
 #, python-brace-format
 msgid "Imported {prompts} prompt(s) and {gens} generation(s) from {path} into {ws} ({tools})"
 msgstr "{path}에서 {prompts}개의 프롬프트와 {gens}개의 생성 기록을 {ws}({tools})(으)로 가져왔습니다"
 
-#: src/prompts.py:311
+#: src/prompts.py:476
+#, python-brace-format
+msgid "Synced {path}: exported {inserted} ({files} file(s), {skipped} skipped), imported {prompts} prompt(s) / {gens} generation(s)"
+msgstr "{path} 동기화 완료: {inserted}개 내보냄({files}개 파일, {skipped}개 건너뜀), 프롬프트 {prompts}개 / 생성 {gens}개 가져옴"
+
+#: src/prompts.py:487
 #, python-brace-format
 msgid "{prog}: unknown command '{cmd}'"
 msgstr "{prog}: 알 수 없는 명령 '{cmd}'"
