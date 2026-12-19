@@ -58,14 +58,12 @@ tool: cursor
 workspace: /path/to/project
 session: 2026-12-19_19-02-50
 
-- [x] prompt firstline
+- [x] prompt firstline [at:: 2026-12-19 19:02:50] [spent:: 3m4s] [type:: composer] [cmd:: 4] ^87a5d15f-6287-4cde-9e8a-fed5b37bb6f1
     other lines
     indented
 
     > response
     > (optional)
-
-    { id 87a5d15f-6287-4cde-9e8a-fed5b37bb6f1 } { at 2026-12-19 19:02:50 } { spend 3m4s } { type composer } { cmd 4 }
 ```
 
 ## 构建与测试

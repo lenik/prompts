@@ -52,20 +52,19 @@ tool: cursor
 workspace: /path/to/project
 session: 2026-12-19_19-02-50
 
-- [x] prompt firstline
+- [x] prompt firstline [at:: 2026-12-19 19:02:50] [spent:: 3m4s] [type:: composer] [cmd:: 4] ^87a5d15f-6287-4cde-9e8a-fed5b37bb6f1
     other lines
     indented
 
     > response
     > (optional)
-
-    { id 87a5d15f-6287-4cde-9e8a-fed5b37bb6f1 } { at 2026-12-19 19:02:50 } { spend 3m4s } { type composer } { cmd 4 }
 ----
 
-Metadata braces (`{ id ... }`, `{ at timestamp }`, `{ spend duration }`, plus
-available extensions such as `{ type ... }`, `{ cmd ... }`, `{ model ... }`)
-are written on an indented trailer line at the end of each task item. Legacy
-header-line `{ at ... }` and `<!-- ... -->` annotations as well as both
+Inline attributes (`[at:: timestamp]`, `[spent:: duration]`, extensions such as
+`[type:: ...]`, `[cmd:: ...]`, `[model:: ...]`, and trailing block ID `^id`)
+are placed on the first line of each task item. Leading/trailing whitespace is
+trimmed from the first and last lines of the prompt while preserving middle
+line indentation. Legacy `{ ... }` / `<!-- ... -->` annotations as well as both
 `- [x]` and `> [x]` task item prefixes are accepted on import.
 
 == Commands

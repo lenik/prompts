@@ -20,16 +20,22 @@ from prompts_commons import (
 
 _TASK_ITEM_RE = re.compile(r"^(?:[-*]|>)\s+\[([ xX])\](?:[ \t](.*))?$")
 _META_COMMENT_RE = re.compile(r"\s*<!--\s*(.*?)\s*-->\s*$")
+_TRAILING_BLOCK_ID_RE = re.compile(r"(?:^|\s+)\^([A-Za-z0-9_-]+)\s*$")
+_TRAILING_INLINE_FIELD_RE = re.compile(
+    r"[\s,]*\[\s*([A-Za-z_][A-Za-z0-9_-]*)\s*::\s*([^\[\]]*?)\s*\]\s*$"
+)
 _TRAILING_BRACE_RE = re.compile(r"\s*\{\s*([A-Za-z_][A-Za-z0-9_-]*)\s+([^{}]+?)\s*\}\s*$")
 _BRACE_TOKEN_RE = re.compile(r"\{\s*([A-Za-z_][A-Za-z0-9_-]*)\s+([^{}]+?)\s*\}")
 _META_LINE_RE = re.compile(
     r"^(?:\{\s*[A-Za-z_][A-Za-z0-9_-]*\s+[^{}]+?\s*\}(?:\s+|$))+$"
 )
+_BLOCK_ID_VALID_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 _KV_LINE_RE = re.compile(r"^(?:-\s+)?([A-Za-z_][A-Za-z0-9_-]*):\s*(.*)$")
 
 _KNOWN_META_KEYS = frozenset({
     "id",
     "at",
+    "spent",
     "spend",
     "type",
     "cmd",
@@ -40,7 +46,18 @@ _KNOWN_META_KEYS = frozenset({
     "tokens",
     "cost",
 })
-_CORE_META_KEYS = frozenset({"id", "at", "spend", "type", "cmd", "model", "tool"})
+_CORE_META_KEYS = frozenset({"id", "at", "spent", "spend", "type", "cmd", "model", "tool"})
+
+
+def _trim_prompt_text(text: str) -> str:
+    """Trim leading/trailing whitespace from the prompt (first and last lines only)."""
+    trimmed = text.strip()
+    if not trimmed:
+        return ""
+    lines = trimmed.splitlines()
+    lines[0] = lines[0].strip()
+    lines[-1] = lines[-1].rstrip()
+    return "\n".join(lines)
 
 
 def _session_stamp(unix_ms: int | None) -> str:
@@ -52,32 +69,36 @@ def _session_stamp(unix_ms: int | None) -> str:
 
 def _derive_session_title(records: list[PromptRecord]) -> str | None:
     for rec in records:
-        first = rec.text.splitlines()[0].strip() if rec.text else ""
+        trimmed = _trim_prompt_text(rec.text)
+        first = trimmed.splitlines()[0].strip() if trimmed else ""
         if first:
             return first[:72] + ("..." if len(first) > 72 else "")
     return None
 
 
-def _format_prompt_meta_line(rec: PromptRecord, doc_tool: str | None = None) -> str:
+def _format_prompt_attrs(rec: PromptRecord, doc_tool: str | None = None) -> str:
     tokens: list[str] = []
-    if rec.generation_uuid:
-        tokens.append(f"{{ id {rec.generation_uuid} }}")
     if rec.unix_ms is not None:
-        tokens.append(f"{{ at {rec.formatted_time()} }}")
+        tokens.append(f"[at:: {rec.formatted_time()}]")
     if rec.spend_ms is not None and rec.spend_ms >= 0:
-        tokens.append(f"{{ spend {format_duration_ms(rec.spend_ms)} }}")
+        tokens.append(f"[spent:: {format_duration_ms(rec.spend_ms)}]")
     if rec.prompt_type:
-        tokens.append(f"{{ type {rec.prompt_type} }}")
+        tokens.append(f"[type:: {rec.prompt_type}]")
     if rec.command_type is not None:
-        tokens.append(f"{{ cmd {rec.command_type} }}")
+        tokens.append(f"[cmd:: {rec.command_type}]")
     if rec.model:
-        tokens.append(f"{{ model {rec.model} }}")
+        tokens.append(f"[model:: {rec.model}]")
     if rec.tool and doc_tool and rec.tool != doc_tool:
-        tokens.append(f"{{ tool {rec.tool} }}")
+        tokens.append(f"[tool:: {rec.tool}]")
     if rec.extras:
         for k, v in sorted(rec.extras.items()):
             if k not in _CORE_META_KEYS and v:
-                tokens.append(f"{{ {k} {v} }}")
+                tokens.append(f"[{k}:: {v}]")
+    if rec.generation_uuid:
+        if _BLOCK_ID_VALID_RE.match(rec.generation_uuid):
+            tokens.append(f"^{rec.generation_uuid}")
+        else:
+            tokens.append(f"[id:: {rec.generation_uuid}]")
     return " ".join(tokens)
 
 
@@ -91,7 +112,7 @@ def _parse_prompt_meta_comment(comment_body: str) -> dict[str, str]:
 
 
 def _parse_meta_trailer_line(line: str) -> dict[str, str] | None:
-    """Parse an indented metadata line such as `{ id ... } { at ... } { spend ... }`."""
+    """Parse legacy indented metadata trailer line such as `{ id ... } { at ... } { spend ... }`."""
     s = line.strip()
     if not s:
         return None
@@ -128,10 +149,16 @@ def format_session_markdown(doc: SessionDocument) -> str:
         if idx > 0:
             lines.append("")
         mark = "x" if rec.done else " "
-        prompt_lines = rec.text.splitlines() or [""]
+        trimmed = _trim_prompt_text(rec.text)
+        prompt_lines = trimmed.splitlines() or [""]
         first_line = prompt_lines[0]
-        if first_line:
+        attrs = _format_prompt_attrs(rec, doc_tool=doc_tool)
+        if first_line and attrs:
+            lines.append(f"- [{mark}] {first_line} {attrs}")
+        elif first_line:
             lines.append(f"- [{mark}] {first_line}")
+        elif attrs:
+            lines.append(f"- [{mark}] {attrs}")
         else:
             lines.append(f"- [{mark}]")
 
@@ -150,12 +177,6 @@ def format_session_markdown(doc: SessionDocument) -> str:
                     lines.append(f"    > {rline}")
                 else:
                     lines.append("    >")
-
-        meta_line = _format_prompt_meta_line(rec, doc_tool=doc_tool)
-        if meta_line:
-            if rec.response:
-                lines.append("")
-            lines.append(f"    {meta_line}")
 
     return "\n".join(lines).rstrip() + "\n"
 
@@ -206,21 +227,39 @@ def parse_session_markdown(content: str) -> SessionDocument:
         header_rest = m.group(2) if m.group(2) is not None else ""
 
         item_meta: dict[str, str] = {}
-        # Backward compatibility: legacy header-line `<!-- ... -->` and `{ at ... }`
+        # Backward compatibility: legacy header-line `<!-- ... -->`
         cm = _META_COMMENT_RE.search(header_rest)
         if cm:
             item_meta.update(_parse_prompt_meta_comment(cm.group(1)))
             header_rest = header_rest[: cm.start()]
 
+        # Standard form: trailing `^id` block ID on first line
+        if "id" not in item_meta:
+            idm = _TRAILING_BLOCK_ID_RE.search(header_rest)
+            if idm:
+                item_meta["id"] = idm.group(1)
+                header_rest = header_rest[: idm.start()]
+
+        # Standard form: trailing `[key:: value]` inline fields (and legacy `{ key value }`)
         while True:
+            fm = _TRAILING_INLINE_FIELD_RE.search(header_rest)
+            if fm:
+                fkey = fm.group(1).lower()
+                fval = fm.group(2).strip()
+                if fval:
+                    item_meta.setdefault(fkey, fval)
+                header_rest = header_rest[: fm.start()]
+                continue
             bm = _TRAILING_BRACE_RE.search(header_rest)
-            if not bm:
-                break
-            bkey = bm.group(1).lower()
-            if bkey not in _KNOWN_META_KEYS:
-                break
-            item_meta[bkey] = bm.group(2).strip()
-            header_rest = header_rest[: bm.start()]
+            if bm:
+                bkey = bm.group(1).lower()
+                if bkey in _KNOWN_META_KEYS:
+                    item_meta.setdefault(bkey, bm.group(2).strip())
+                    header_rest = header_rest[: bm.start()]
+                    continue
+            break
+
+        header_rest = header_rest.strip()
 
         collected: list[tuple[str, str, list[str]]] = []
         pending_blanks: list[str] = []
@@ -246,14 +285,14 @@ def parse_session_markdown(content: str) -> SessionDocument:
                 continue
             break
 
-        # Standard form: trailing indented `{ id ... } { at ... } { spend ... } ...` line
+        # Backward compatibility: legacy indented `{ id ... } { at ... } { spend ... }` trailer line
         if collected and collected[-1][0] == "body":
             trailer_meta = _parse_meta_trailer_line(collected[-1][1])
             if trailer_meta:
                 item_meta.update(trailer_meta)
                 collected.pop()
 
-        prompt_lines = [header_rest]
+        prompt_lines = [header_rest] if header_rest else []
         response_lines: list[str] = []
         in_response = False
         for kind, text_part, blanks in collected:
@@ -267,13 +306,15 @@ def parse_session_markdown(content: str) -> SessionDocument:
                     response_lines.extend(blanks)
                     response_lines.append(text_part)
                 else:
-                    prompt_lines.extend(blanks)
+                    if prompt_lines:
+                        prompt_lines.extend(blanks)
                     if text_part.startswith("\\>"):
                         text_part = text_part[1:]
                     prompt_lines.append(text_part)
 
         unix_ms = _parse_timestamp_ms(item_meta.get("at")) if "at" in item_meta else None
-        spend_ms = parse_duration_ms(item_meta.get("spend")) if "spend" in item_meta else None
+        raw_spent = item_meta.get("spent") or item_meta.get("spend")
+        spend_ms = parse_duration_ms(raw_spent) if raw_spent else None
 
         cmd_type: int | None = None
         if "cmd" in item_meta:
@@ -290,7 +331,7 @@ def parse_session_markdown(content: str) -> SessionDocument:
 
         records.append(
             PromptRecord(
-                text="\n".join(prompt_lines),
+                text=_trim_prompt_text("\n".join(prompt_lines)),
                 unix_ms=unix_ms,
                 generation_uuid=item_meta.get("id") or None,
                 prompt_type=item_meta.get("type") or None,
@@ -358,7 +399,7 @@ def _group_records_into_sessions(records: Iterable[PromptRecord]) -> list[list[P
 
 def _record_identity_keys(rec: PromptRecord) -> tuple[str | None, tuple[str, str]]:
     uuid_key = f"{rec.tool}:{rec.generation_uuid}" if rec.generation_uuid else None
-    text_key = (rec.tool or "cursor", rec.text)
+    text_key = (rec.tool or "cursor", _trim_prompt_text(rec.text))
     return uuid_key, text_key
 
 
