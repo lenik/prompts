@@ -464,23 +464,24 @@ def read_vscode_workspace_prompts(ws: WorkspaceInfo) -> list[PromptRecord]:
                 )
             )
 
-    for text, cmd_type in ordered_prompts:
-        if text in seen_texts:
-            continue
-        seen_texts.add(text)
-        records.append(
-            PromptRecord(
-                text=text,
-                unix_ms=None,
-                generation_uuid=None,
-                prompt_type=None,
-                command_type=cmd_type,
-                workspace_path=ws.workspace_path,
-                workspace_hash=ws.workspace_hash,
-                source="prompts",
-                tool=ws.tool,
+    if not records:
+        for text, cmd_type in ordered_prompts:
+            if text in seen_texts:
+                continue
+            seen_texts.add(text)
+            records.append(
+                PromptRecord(
+                    text=text,
+                    unix_ms=None,
+                    generation_uuid=None,
+                    prompt_type=None,
+                    command_type=cmd_type,
+                    workspace_path=ws.workspace_path,
+                    workspace_hash=ws.workspace_hash,
+                    source="prompts",
+                    tool=ws.tool,
+                )
             )
-        )
 
     for rec in _read_vscode_chat_sessions(ws) + extra_records:
         if rec.text not in seen_texts:

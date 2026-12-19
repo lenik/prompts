@@ -356,9 +356,15 @@ def parse_session_markdown(content: str) -> SessionDocument:
     return SessionDocument(title=title, metadata=metadata, records=records)
 
 
-def _group_records_into_sessions(records: Iterable[PromptRecord]) -> list[list[PromptRecord]]:
+def _group_records_into_sessions(
+    records: Iterable[PromptRecord],
+    *,
+    include_undated: bool = False,
+) -> list[list[PromptRecord]]:
     by_bucket: dict[tuple[str, str], list[PromptRecord]] = {}
     for rec in records:
+        if not include_undated and rec.unix_ms is None:
+            continue
         key = (rec.tool or "cursor", rec.workspace_hash or "")
         by_bucket.setdefault(key, []).append(rec)
 
@@ -394,7 +400,7 @@ def _group_records_into_sessions(records: Iterable[PromptRecord]) -> list[list[P
                     current.append(rec)
         if current:
             sessions.append(current)
-        if undated:
+        if include_undated and undated:
             sessions.append(undated)
 
     sessions.sort(key=lambda s: (s[0].unix_ms is None, s[0].unix_ms or 0))
@@ -410,8 +416,10 @@ def _record_identity_keys(rec: PromptRecord) -> tuple[str | None, tuple[str, str
 def export_prompts_to_markdown(
     records: Iterable[PromptRecord],
     target: Path,
+    *,
+    include_undated: bool = False,
 ) -> tuple[int, int, list[Path]]:
-    rec_list = list(records)
+    rec_list = [r for r in records if include_undated or r.unix_ms is not None]
     single_file = target.suffix.lower() == ".md" or (target.exists() and target.is_file())
 
     if single_file:
@@ -474,7 +482,7 @@ def export_prompts_to_markdown(
                 seen_uuids.add(uk)
             seen_texts.add(tk)
 
-    sessions = _group_records_into_sessions(rec_list)
+    sessions = _group_records_into_sessions(rec_list, include_undated=include_undated)
     inserted = 0
     skipped = 0
     written_files: list[Path] = []

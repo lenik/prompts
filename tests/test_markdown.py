@@ -142,5 +142,21 @@ class MarkdownFormatTests(unittest.TestCase):
         self.assertIsNotNone(parsed.records[2].unix_ms)
 
 
+    def test_export_excludes_undated_records(self) -> None:
+        import tempfile
+        from pathlib import Path
+
+        records = [
+            pc.PromptRecord(text="dated prompt", unix_ms=1700000001000, generation_uuid="u-1", tool="cursor"),
+            pc.PromptRecord(text="undated draft", unix_ms=None, command_type=4, tool="cursor"),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            vibe_dir = Path(tmp) / ".vibe"
+            inserted, skipped, written = pc.export_prompts_to_markdown(records, vibe_dir)
+            self.assertEqual((inserted, skipped), (1, 0))
+            self.assertEqual(len(written), 1)
+            self.assertFalse((vibe_dir / "undated.md").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

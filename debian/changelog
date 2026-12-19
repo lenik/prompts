@@ -9,6 +9,9 @@ prompts (0.0.4) unstable; urgency=medium
   * Split Cursor composers into separate session files with composer
     titles from composerHeaders, and ignore Codex external-import-turn-*
     duplicates
+  * Exclude undated prompts from Markdown export (no undated.md) and
+    skip leftover undated aiService.prompts drafts when generations
+    exist
 
  -- Lenik (谢继雷) <lenik@bodz.net>  Sat, 19 Dec 2026 20:00:48 +0800
 
