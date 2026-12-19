@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 import sqlite3
 import time
-from typing import Any, Iterable, Iterator
+from typing import Any, Iterable, Iterator, Sequence
 import uuid
 
 from prompts_chatgpt import (
@@ -19,6 +19,12 @@ from prompts_chatgpt import (
     codex_home,
     import_prompts_to_codex,
     read_chatgpt_prompts,
+)
+from prompts_claude import (
+    claude_has_workspace,
+    claude_home,
+    import_prompts_to_claude,
+    read_claude_prompts,
 )
 from prompts_commons import (
     SUPPORTED_TOOLS,
@@ -30,6 +36,7 @@ from prompts_commons import (
     _user_config_base,
     normalize_tool_name,
     parse_workspace_uri,
+    resolve_workspace_dirs,
 )
 
 
@@ -66,14 +73,32 @@ def _iter_vscode_workspaces(
         )
 
 
+def _normalize_target_dirs(
+    workspace_path: str | None,
+    workspace_paths: Sequence[str] | None,
+    expand_archive: bool = True,
+) -> tuple[str, list[str]]:
+    raw = list(workspace_paths) if workspace_paths else ([workspace_path] if workspace_path else None)
+    if expand_archive:
+        return resolve_workspace_dirs(raw)
+    paths = [os.path.normpath(os.path.abspath(p)) for p in (raw or [os.getcwd()])]
+    return paths[0], list(dict.fromkeys(paths))
+
+
 def detect_workspaces(
     workspace_path: str | None = None,
     all_workspaces: bool = False,
     tools: Iterable[str] | None = None,
     home: Path | None = None,
+    workspace_paths: Sequence[str] | None = None,
+    expand_archive: bool = True,
 ) -> list[WorkspaceInfo]:
     allowed = {normalize_tool_name(t) for t in tools} if tools else set(SUPPORTED_TOOLS)
-    target = workspace_path or os.getcwd()
+    primary, targets = _normalize_target_dirs(
+        workspace_path,
+        workspace_paths,
+        expand_archive=expand_archive,
+    )
     cfg_base = _user_config_base(home)
     found: list[WorkspaceInfo] = []
 
@@ -85,13 +110,13 @@ def detect_workspaces(
             if not ws_root.is_dir():
                 continue
             for ws in _iter_vscode_workspaces(tool, app_name, ws_root):
-                if all_workspaces or _paths_match(ws.workspace_path, target):
+                if all_workspaces or any(_paths_match(ws.workspace_path, t) for t in targets):
                     found.append(ws)
 
     if "chatgpt" in allowed:
         cdir = codex_home(home)
         if cdir.is_dir():
-            has_match = all_workspaces or codex_has_workspace(cdir, target)
+            has_match = all_workspaces or any(codex_has_workspace(cdir, t) for t in targets)
             if has_match:
                 found.append(
                     WorkspaceInfo(
@@ -99,7 +124,7 @@ def detect_workspaces(
                         workspace_hash="codex",
                         storage_dir=cdir,
                         db_path=cdir / "history.jsonl",
-                        workspace_path=None if all_workspaces else os.path.normpath(os.path.abspath(target)),
+                        workspace_path=None if all_workspaces else primary,
                         app_name="Codex",
                     )
                 )
@@ -117,6 +142,22 @@ def detect_workspaces(
                     )
                 )
 
+    if "claude" in allowed:
+        cldir = claude_home(home)
+        if cldir.is_dir():
+            has_match = all_workspaces or claude_has_workspace(cldir, targets)
+            if has_match:
+                found.append(
+                    WorkspaceInfo(
+                        tool="claude",
+                        workspace_hash="claude",
+                        storage_dir=cldir,
+                        db_path=cldir / "history.jsonl",
+                        workspace_path=None if all_workspaces else primary,
+                        app_name="Claude Code",
+                    )
+                )
+
     return found
 
 
@@ -124,11 +165,13 @@ def detect_tools_for_workspace(
     workspace_path: str | None = None,
     all_workspaces: bool = False,
     home: Path | None = None,
+    workspace_paths: Sequence[str] | None = None,
 ) -> list[str]:
     workspaces = detect_workspaces(
         workspace_path=workspace_path,
         all_workspaces=all_workspaces,
         home=home,
+        workspace_paths=workspace_paths,
     )
     seen: list[str] = []
     for ws in workspaces:
@@ -197,15 +240,66 @@ def _read_vscode_chat_sessions(ws: WorkspaceInfo) -> list[PromptRecord]:
     return records
 
 
+def _extract_extra_itemtable_prompts(con: sqlite3.Connection, ws: WorkspaceInfo) -> list[PromptRecord]:
+    """Read input histories stored by Trae, CodeBuddy, Qoder, Kiro, or VS Code Copilot."""
+    records: list[PromptRecord] = []
+    extra_keys = (
+        "icube-ai-agent-storage-input-history",
+        "memento/interactive-session",
+        "interactive.sessions",
+    )
+    for key in extra_keys:
+        data = _read_item_json(con, key)
+        if data is None:
+            continue
+        items: list[Any] = []
+        if isinstance(data, list):
+            items = data
+        elif isinstance(data, dict):
+            for field in ("history", "inputHistory", "prompts", "sessions", "entries"):
+                val = data.get(field)
+                if isinstance(val, list):
+                    items.extend(val)
+        for entry in items:
+            text = ""
+            ts: int | None = None
+            if isinstance(entry, str):
+                text = entry
+            elif isinstance(entry, dict):
+                for tfield in ("inputText", "text", "prompt", "query", "message"):
+                    v = entry.get(tfield)
+                    if isinstance(v, str) and v.strip():
+                        text = v
+                        break
+                ts = _parse_timestamp_ms(entry.get("timestamp") or entry.get("createdAt") or entry.get("time"))
+            if text.strip():
+                records.append(
+                    PromptRecord(
+                        text=text,
+                        unix_ms=ts,
+                        generation_uuid=None,
+                        prompt_type="chat",
+                        command_type=None,
+                        workspace_path=ws.workspace_path,
+                        workspace_hash=ws.workspace_hash,
+                        source=key,
+                        tool=ws.tool,
+                    )
+                )
+    return records
+
+
 def _read_vscode_workspace_prompts(ws: WorkspaceInfo) -> list[PromptRecord]:
     uri = f"file:{ws.db_path}?mode=ro"
     generations = None
     prompts = None
+    extra_records: list[PromptRecord] = []
     try:
         con = sqlite3.connect(uri, uri=True, timeout=5.0)
         try:
             generations = _read_item_json(con, "aiService.generations")
             prompts = _read_item_json(con, "aiService.prompts")
+            extra_records = _extract_extra_itemtable_prompts(con, ws)
         finally:
             con.close()
     except sqlite3.Error:
@@ -280,7 +374,7 @@ def _read_vscode_workspace_prompts(ws: WorkspaceInfo) -> list[PromptRecord]:
             )
         )
 
-    for rec in _read_vscode_chat_sessions(ws):
+    for rec in _read_vscode_chat_sessions(ws) + extra_records:
         if rec.text not in seen_texts:
             seen_texts.add(rec.text)
             records.append(rec)
@@ -289,9 +383,14 @@ def _read_vscode_workspace_prompts(ws: WorkspaceInfo) -> list[PromptRecord]:
     return records
 
 
-def read_workspace_prompts(ws: WorkspaceInfo) -> list[PromptRecord]:
+def read_workspace_prompts(
+    ws: WorkspaceInfo,
+    target_paths: list[str] | None = None,
+) -> list[PromptRecord]:
     if ws.tool == "chatgpt":
-        return read_chatgpt_prompts(ws)
+        return read_chatgpt_prompts(ws, target_paths=target_paths)
+    if ws.tool == "claude":
+        return read_claude_prompts(ws, target_paths=target_paths)
     return _read_vscode_workspace_prompts(ws)
 
 
@@ -300,16 +399,20 @@ def collect_prompts(
     all_workspaces: bool = False,
     tools: Iterable[str] | None = None,
     home: Path | None = None,
+    workspace_paths: Sequence[str] | None = None,
 ) -> list[PromptRecord]:
+    _primary, targets = _normalize_target_dirs(workspace_path, workspace_paths)
     workspaces = detect_workspaces(
         workspace_path=workspace_path,
         all_workspaces=all_workspaces,
         tools=tools,
         home=home,
+        workspace_paths=workspace_paths,
     )
     records: list[PromptRecord] = []
+    target_filter = None if all_workspaces else targets
     for ws in workspaces:
-        records.extend(read_workspace_prompts(ws))
+        records.extend(read_workspace_prompts(ws, target_paths=target_filter))
     records.sort(key=lambda r: (r.unix_ms is None, r.unix_ms or 0))
     return records
 
@@ -335,6 +438,8 @@ def import_prompts_to_workspace(
         if ws.workspace_hash == "codex":
             return import_prompts_to_codex(records, ws)
         return 0, 0
+    if ws.tool == "claude":
+        return import_prompts_to_claude(records, ws)
 
     con = sqlite3.connect(str(ws.db_path), timeout=5.0)
     added_prompts = 0

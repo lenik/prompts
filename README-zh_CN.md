@@ -8,6 +8,12 @@
 - **Windsurf / Devin**（`windsurf`）
 - **Antigravity**（`antigravity`）
 - **ChatGPT / Codex**（`chatgpt`）
+- **CodeBuddy**（`codebuddy`）
+- **Qoder**（`qoder`）
+- **Trae**（`trae`）
+- **Kiro**（`kiro`）
+- **VS Code / Copilot / VSCodium**（`vscode`）
+- **Claude Code**（`claude`）
 
 ## 仓库结构
 
@@ -34,8 +40,8 @@ prompts [OPTION]... [COMMAND] [ARG]...
 选项：
 
 - `-a`, `--all` — 扫描缓存中的所有工作区
-- `-d`, `--workspace DIR` — 指定目标工作区目录（默认：当前目录）
-- `-t`, `--tool TOOL` — 仅处理指定工具（`cursor`、`windsurf`、`antigravity`、`chatgpt`；默认自动检测）
+- `-d`, `--workspace DIR` — 指定工作区目录（可重复指定；第一个为主目录，用于默认保存 `.vibe/`，其余为历史参考路径；若路径含 `/archive/` 或 `/archived/` 会自动加入去除后的路径）
+- `-t`, `--tool TOOL` — 仅处理指定工具（默认自动检测）
 - `--json` — 以 JSON 格式输出结果（用于 `list`/`find`）
 - `-s`, `--case-sensitive` — `find` 使用区分大小写匹配
 - `-v`, `--verbose` — 输出更详细的日志（可重复）

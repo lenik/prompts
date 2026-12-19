@@ -11,7 +11,7 @@ _prompts()
 			return
 			;;
 		-t|--tool)
-			COMPREPLY=($(compgen -W 'cursor windsurf antigravity chatgpt' -- "$cur"))
+			COMPREPLY=($(compgen -W 'cursor windsurf antigravity chatgpt codebuddy qoder trae kiro vscode claude' -- "$cur"))
 			return
 			;;
 	esac

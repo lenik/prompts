@@ -185,12 +185,15 @@ def _read_chatgpt_conversations(conv_path: Path) -> list[PromptRecord]:
     return records
 
 
-def read_chatgpt_prompts(ws: WorkspaceInfo) -> list[PromptRecord]:
+def read_chatgpt_prompts(
+    ws: WorkspaceInfo,
+    target_paths: list[str] | None = None,
+) -> list[PromptRecord]:
     if ws.workspace_hash == "chatgpt-desktop":
         return _read_chatgpt_conversations(ws.db_path)
 
     codex_dir = ws.storage_dir
-    target = ws.workspace_path
+    targets = target_paths if target_paths is not None else ([ws.workspace_path] if ws.workspace_path else None)
     records: list[PromptRecord] = []
     seen: set[tuple[str | None, str]] = set()
 
@@ -207,7 +210,7 @@ def read_chatgpt_prompts(ws: WorkspaceInfo) -> list[PromptRecord]:
             continue
 
         for tid, rollout_path, created_at, cwd, first_msg in rows:
-            if target is not None and not _paths_match(cwd, target):
+            if targets is not None and not any(_paths_match(cwd, t) for t in targets):
                 continue
             rollout_records = (
                 _read_codex_rollout_prompts(Path(rollout_path), cwd, tid)
@@ -254,7 +257,7 @@ def read_chatgpt_prompts(ws: WorkspaceInfo) -> list[PromptRecord]:
                     if not isinstance(obj, dict):
                         continue
                     cwd = obj.get("cwd") if isinstance(obj.get("cwd"), str) else None
-                    if target is not None and not _paths_match(cwd, target):
+                    if targets is not None and not any(_paths_match(cwd, t) for t in targets):
                         continue
                     text = obj.get("text") or obj.get("prompt")
                     if not isinstance(text, str) or not text.strip():

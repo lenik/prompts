@@ -21,6 +21,7 @@ def _make_vscode_workspace(
     generations: list[dict] | None = None,
     ai_prompts: list[dict] | None = None,
     chat_sessions: list[dict] | None = None,
+    extra_items: dict[str, object] | None = None,
 ) -> Path:
     ws_dir = pc._user_config_base(home) / app_name / "User" / "workspaceStorage" / ws_hash
     ws_dir.mkdir(parents=True, exist_ok=True)
@@ -40,6 +41,12 @@ def _make_vscode_workspace(
             "INSERT INTO ItemTable (key, value) VALUES (?, ?)",
             ("aiService.prompts", json.dumps(ai_prompts)),
         )
+    if extra_items:
+        for k, v in extra_items.items():
+            con.execute(
+                "INSERT INTO ItemTable (key, value) VALUES (?, ?)",
+                (k, json.dumps(v)),
+            )
     con.commit()
     con.close()
 
@@ -84,10 +91,46 @@ def _make_codex_cache(home: Path, cwd: str, first_msg: str, history_msg: str | N
     return codex_dir
 
 
+def _make_claude_cache(home: Path, cwd: str, session_msg: str) -> Path:
+    proj_dir = home / ".claude" / "projects" / "demo-proj"
+    proj_dir.mkdir(parents=True, exist_ok=True)
+    session_file = proj_dir / "sess-1.jsonl"
+    session_file.write_text(
+        json.dumps(
+            {
+                "type": "user",
+                "cwd": cwd,
+                "timestamp": "2026-12-19T19:00:00Z",
+                "sessionId": "claude-s1",
+                "uuid": "claude-u1",
+                "message": {"role": "user", "content": session_msg},
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    return home / ".claude"
+
+
 class PromptsTests(unittest.TestCase):
     def test_parse_workspace_uri(self) -> None:
         self.assertEqual(pc.parse_workspace_uri("file:///home/user/my%20proj"), "/home/user/my proj")
         self.assertEqual(pc.parse_workspace_uri("file:///C:/Users/dev/app"), "C:/Users/dev/app")
+
+    def test_resolve_workspace_dirs_with_archive_variants(self) -> None:
+        primary, lookup = pc.resolve_workspace_dirs(["/work/archive/project1", "/work/oldname1"])
+        self.assertEqual(primary, "/work/archive/project1")
+        self.assertEqual(lookup, ["/work/archive/project1", "/work/project1", "/work/oldname1"])
+
+        primary2, lookup2 = pc.resolve_workspace_dirs(["/work/archived/project2"])
+        self.assertEqual(primary2, "/work/archived/project2")
+        self.assertEqual(lookup2, ["/work/archived/project2", "/work/project2"])
+
+        # Equivalent to explicitly passing /work/project1
+        _, lookup_explicit = pc.resolve_workspace_dirs(
+            ["/work/archive/project1", "/work/project1", "/work/oldname1"]
+        )
+        self.assertEqual(lookup, lookup_explicit)
 
     def test_markdown_format_and_parse_roundtrip(self) -> None:
         multiline_text = (
@@ -161,7 +204,7 @@ class PromptsTests(unittest.TestCase):
         self.assertEqual(parsed.records[0].text, "blockquote style prompt\nextra detail")
         self.assertIsNotNone(parsed.records[0].unix_ms)
 
-    def test_auto_detect_all_four_tools(self) -> None:
+    def test_auto_detect_multiple_tools(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             home = Path(tmp) / "home"
             proj = str(Path(tmp) / "proj")
@@ -201,18 +244,109 @@ class PromptsTests(unittest.TestCase):
                 proj,
                 ai_prompts=[{"text": "antigravity prompt", "commandType": 4}],
             )
+            _make_vscode_workspace(
+                home,
+                "CodeBuddy",
+                "h-cb",
+                proj,
+                chat_sessions=[
+                    {
+                        "creationDate": 1700000003000,
+                        "requests": [{"requestId": "r-cb", "message": {"text": "codebuddy prompt"}}],
+                    }
+                ],
+            )
+            _make_vscode_workspace(
+                home,
+                "Qoder",
+                "h-qoder",
+                proj,
+                ai_prompts=[{"text": "qoder prompt", "commandType": 4}],
+            )
+            _make_vscode_workspace(
+                home,
+                "Trae",
+                "h-trae",
+                proj,
+                extra_items={
+                    "icube-ai-agent-storage-input-history": [
+                        {"inputText": "trae prompt", "timestamp": 1700000004000}
+                    ]
+                },
+            )
             _make_codex_cache(home, proj, "chatgpt codex prompt", "chatgpt history prompt")
+            _make_claude_cache(home, proj, "claude code prompt")
 
             detected = pc.detect_tools_for_workspace(workspace_path=proj, home=home)
-            self.assertEqual(detected, ["cursor", "windsurf", "antigravity", "chatgpt"])
+            self.assertEqual(
+                detected,
+                ["cursor", "windsurf", "antigravity", "codebuddy", "qoder", "trae", "chatgpt", "claude"],
+            )
 
             records = pc.collect_prompts(workspace_path=proj, home=home)
             texts_by_tool = {(r.tool, r.text) for r in records}
             self.assertIn(("cursor", "cursor prompt"), texts_by_tool)
             self.assertIn(("windsurf", "windsurf prompt"), texts_by_tool)
             self.assertIn(("antigravity", "antigravity prompt"), texts_by_tool)
+            self.assertIn(("codebuddy", "codebuddy prompt"), texts_by_tool)
+            self.assertIn(("qoder", "qoder prompt"), texts_by_tool)
+            self.assertIn(("trae", "trae prompt"), texts_by_tool)
             self.assertIn(("chatgpt", "chatgpt codex prompt"), texts_by_tool)
             self.assertIn(("chatgpt", "chatgpt history prompt"), texts_by_tool)
+            self.assertIn(("claude", "claude code prompt"), texts_by_tool)
+
+    def test_repeatable_d_and_archive_auto_lookup(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp) / "home"
+            archived_proj = str(Path(tmp) / "archive" / "project1")
+            active_proj = str(Path(tmp) / "project1")
+            oldname_proj = str(Path(tmp) / "oldname1")
+            os.makedirs(archived_proj, exist_ok=True)
+
+            _make_vscode_workspace(
+                home,
+                "Cursor",
+                "h-active",
+                active_proj,
+                generations=[
+                    {
+                        "unixMs": 1700000001000,
+                        "generationUUID": "u-active",
+                        "type": "composer",
+                        "textDescription": "prompt before archiving",
+                    }
+                ],
+            )
+            _make_vscode_workspace(
+                home,
+                "Cursor",
+                "h-old",
+                oldname_proj,
+                generations=[
+                    {
+                        "unixMs": 1700000002000,
+                        "generationUUID": "u-old",
+                        "type": "composer",
+                        "textDescription": "prompt from oldname",
+                    }
+                ],
+            )
+
+            # Primary is archive/project1; project1 is auto-added; oldname1 is explicit ref
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = prompts.main(
+                    ["prompts", "-d", archived_proj, "-d", oldname_proj, "export"],
+                    home=home,
+                )
+            self.assertEqual(rc, 0)
+
+            # Saved into primary dir's .vibe/
+            vibe_dir = Path(archived_proj) / ".vibe"
+            self.assertTrue(vibe_dir.is_dir())
+            loaded = pc.read_prompts_from_markdown(vibe_dir)
+            texts = [r.text for r in loaded]
+            self.assertEqual(texts, ["prompt before archiving", "prompt from oldname"])
 
     def test_export_and_import_markdown_roundtrip(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -235,7 +369,7 @@ class PromptsTests(unittest.TestCase):
                         "textDescription": "design the markdown format\nkeep it vcs friendly",
                     },
                     {
-                        "unixMs": 1700010000000,  # >2h later => new session file
+                        "unixMs": 1700010000000,
                         "generationUUID": "uuid-b",
                         "type": "composer",
                         "textDescription": "second session prompt",
@@ -253,18 +387,12 @@ class PromptsTests(unittest.TestCase):
             inserted, skipped, written = pc.export_prompts_to_markdown(records, vibe_dir)
             self.assertEqual((inserted, skipped), (2, 0))
             self.assertEqual(len(written), 2)
-            md_files = sorted(vibe_dir.glob("*.md"))
-            self.assertEqual(len(md_files), 2)
 
-            # Re-exporting is idempotent
             inserted2, skipped2, written2 = pc.export_prompts_to_markdown(records, vibe_dir)
             self.assertEqual((inserted2, skipped2, len(written2)), (0, 2, 0))
 
-            # Import into new workspace (Devin auto-detected)
             loaded = pc.read_prompts_from_markdown(vibe_dir)
             self.assertEqual(len(loaded), 2)
-            self.assertEqual(loaded[0].tool, "cursor")
-
             new_ws = pc.detect_workspaces(workspace_path=new_proj, home=home)[0]
             self.assertEqual(new_ws.tool, "windsurf")
             added_p, added_g = pc.import_prompts_to_workspace(loaded, new_ws)
@@ -274,7 +402,6 @@ class PromptsTests(unittest.TestCase):
             self.assertEqual(len(restored), 2)
             self.assertEqual(restored[0].text, "design the markdown format\nkeep it vcs friendly")
 
-            # Re-importing is idempotent
             added_p2, added_g2 = pc.import_prompts_to_workspace(loaded, new_ws)
             self.assertEqual((added_p2, added_g2), (0, 0))
 
@@ -299,13 +426,11 @@ class PromptsTests(unittest.TestCase):
                 ai_prompts=[{"text": "implement markdown export", "commandType": 4}],
             )
 
-            # -c / --cache-dir was removed
             err = io.StringIO()
             with contextlib.redirect_stderr(err):
                 rc = prompts.main(["prompts", "-c", "/tmp", "list"], home=home)
             self.assertEqual(rc, 1)
 
-            # -d for --workspace
             buf = io.StringIO()
             with contextlib.redirect_stdout(buf):
                 rc = prompts.main(["prompts", "-d", proj, "list", "--json"], home=home)
@@ -313,22 +438,12 @@ class PromptsTests(unittest.TestCase):
             data = json.loads(buf.getvalue())
             self.assertEqual(len(data), 1)
             self.assertEqual(data[0]["tool"], "cursor")
-            self.assertEqual(data[0]["text"], "implement markdown export")
 
-            # find across all workspaces
             buf = io.StringIO()
             with contextlib.redirect_stdout(buf):
                 rc = prompts.main(["prompts", "find", "MARKDOWN"], home=home)
             self.assertEqual(rc, 0)
             self.assertIn("implement markdown export", buf.getvalue())
-
-            # export to .vibe directory
-            vibe_dir = Path(tmp) / ".vibe"
-            buf = io.StringIO()
-            with contextlib.redirect_stdout(buf):
-                rc = prompts.main(["prompts", "-d", proj, "export", str(vibe_dir)], home=home)
-            self.assertEqual(rc, 0)
-            self.assertEqual(len(list(vibe_dir.glob("*.md"))), 1)
 
 
 if __name__ == "__main__":

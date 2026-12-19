@@ -25,6 +25,7 @@ from prompts_commons import (
     DEFAULT_STORE_DIR,
     SUPPORTED_TOOLS,
     PromptRecord,
+    _,
     collect_prompts,
     detect_tools_for_workspace,
     detect_workspaces,
@@ -33,6 +34,7 @@ from prompts_commons import (
     init_i18n,
     normalize_tool_name,
     read_prompts_from_markdown,
+    resolve_workspace_dirs,
     search_prompts,
 )
 
@@ -41,7 +43,7 @@ def usage(out: TextIO) -> None:
     out.write(
         _("Usage: prompts [OPTION]... [COMMAND] [ARG]...\n"
           "Read and write AI tool caches for user prompts.\n"
-          "Supported tools: cursor/grok build, windsurf/devin, antigravity, chatgpt.\n")
+          "Supported tools: {tools}.\n").format(tools=", ".join(SUPPORTED_TOOLS))
     )
     out.write("\n")
     out.write(_("Commands:\n"))
@@ -58,7 +60,7 @@ def usage(out: TextIO) -> None:
     out.write("  -a, --all          ")
     out.write(_("include all workspaces in detected tool caches\n"))
     out.write("  -d, --workspace D  ")
-    out.write(_("target workspace directory (default: current directory)\n"))
+    out.write(_("workspace directory (repeatable; first is primary, others are history refs)\n"))
     out.write("  -t, --tool TOOL    ")
     out.write(_("filter by tool ({tools}); default: auto-detect\n").format(tools=", ".join(SUPPORTED_TOOLS)))
     out.write("      --json         ")
@@ -113,7 +115,7 @@ def main(argv: list[str], *, home: Path | None = None) -> int:
     args = argv[1:]
     verbose = 0
     all_workspaces = False
-    workspace_dir: str | None = None
+    workspace_dirs: list[str] = []
     selected_tools: list[str] = []
     as_json = False
     case_sensitive = False
@@ -159,11 +161,11 @@ def main(argv: list[str], *, home: Path | None = None) -> int:
             if i + 1 >= len(args):
                 print(_("{prog}: option '{opt}' requires an argument").format(prog=argv[0], opt=a), file=sys.stderr)
                 return 1
-            workspace_dir = args[i + 1]
+            workspace_dirs.append(args[i + 1])
             i += 2
             continue
         if a.startswith("--workspace="):
-            workspace_dir = a.split("=", 1)[1]
+            workspace_dirs.append(a.split("=", 1)[1])
             i += 1
             continue
         if a in ("-t", "--tool"):
@@ -196,16 +198,20 @@ def main(argv: list[str], *, home: Path | None = None) -> int:
         i += 1
 
     tools_filter: list[str] | None = selected_tools if selected_tools else None
+    has_explicit_ws = bool(workspace_dirs)
+    primary_ws, lookup_dirs = resolve_workspace_dirs(workspace_dirs if has_explicit_ws else None)
+    default_store = (Path(primary_ws) / DEFAULT_STORE_DIR) if has_explicit_ws else Path(DEFAULT_STORE_DIR)
 
     cmd = positional[0] if positional else "export"
     cmd_args = positional[1:] if positional else []
 
     if verbose > 0:
         detected = detect_tools_for_workspace(
-            workspace_path=workspace_dir,
-            all_workspaces=all_workspaces or (cmd == "find" and workspace_dir is None),
+            workspace_paths=lookup_dirs,
+            all_workspaces=all_workspaces or (cmd == "find" and not has_explicit_ws),
             home=home,
         )
+        print(f"{argv[0]}: primary={primary_ws} lookup_dirs={lookup_dirs}", file=sys.stderr)
         print(f"{argv[0]}: detected tools={detected}", file=sys.stderr)
 
     if cmd == "list":
@@ -213,12 +219,12 @@ def main(argv: list[str], *, home: Path | None = None) -> int:
             print(_("{prog}: unexpected argument for list: {arg}").format(prog=argv[0], arg=cmd_args[0]), file=sys.stderr)
             return 1
         records = collect_prompts(
-            workspace_path=workspace_dir,
+            workspace_paths=lookup_dirs,
             all_workspaces=all_workspaces,
             tools=tools_filter,
             home=home,
         )
-        _print_records(records, as_json=as_json, show_workspace=all_workspaces)
+        _print_records(records, as_json=as_json, show_workspace=all_workspaces or len(lookup_dirs) > 1)
         return 0
 
     if cmd == "find":
@@ -227,21 +233,21 @@ def main(argv: list[str], *, home: Path | None = None) -> int:
             return 1
         pattern = cmd_args[0]
         # Default to searching all workspaces unless -d/--workspace was explicitly given
-        search_all = all_workspaces or (workspace_dir is None)
+        search_all = all_workspaces or (not has_explicit_ws)
         records = collect_prompts(
-            workspace_path=workspace_dir,
+            workspace_paths=lookup_dirs,
             all_workspaces=search_all,
             tools=tools_filter,
             home=home,
         )
         matched = search_prompts(records, pattern, ignore_case=not case_sensitive)
-        _print_records(matched, as_json=as_json, show_workspace=search_all)
+        _print_records(matched, as_json=as_json, show_workspace=search_all or len(lookup_dirs) > 1)
         return 0
 
     if cmd == "export":
-        target = Path(cmd_args[0]) if cmd_args else Path(DEFAULT_STORE_DIR)
+        target = Path(cmd_args[0]) if cmd_args else default_store
         records = collect_prompts(
-            workspace_path=workspace_dir,
+            workspace_paths=lookup_dirs,
             all_workspaces=all_workspaces,
             tools=tools_filter,
             home=home,
@@ -256,7 +262,7 @@ def main(argv: list[str], *, home: Path | None = None) -> int:
         return 0
 
     if cmd == "import":
-        source = Path(cmd_args[0]) if cmd_args else Path(DEFAULT_STORE_DIR)
+        source = Path(cmd_args[0]) if cmd_args else default_store
         try:
             records = read_prompts_from_markdown(source)
         except FileNotFoundError:
@@ -266,17 +272,17 @@ def main(argv: list[str], *, home: Path | None = None) -> int:
             print(_("{prog}: failed to read {path}: {err}").format(prog=argv[0], path=source, err=e), file=sys.stderr)
             return 1
 
-        target_ws = workspace_dir or os.getcwd()
         workspaces = detect_workspaces(
-            workspace_path=target_ws,
+            workspace_paths=[primary_ws],
             all_workspaces=False,
             tools=tools_filter,
             home=home,
+            expand_archive=False,
         )
         if not workspaces:
             print(
                 _("{prog}: no tool workspace cache found for {path}").format(
-                    prog=argv[0], path=target_ws
+                    prog=argv[0], path=primary_ws
                 ),
                 file=sys.stderr,
             )
@@ -296,7 +302,7 @@ def main(argv: list[str], *, home: Path | None = None) -> int:
                     prompts=total_prompts,
                     gens=total_gens,
                     path=source,
-                    ws=target_ws,
+                    ws=primary_ws,
                     tools=tools_used,
                 )
             )

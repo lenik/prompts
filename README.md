@@ -9,6 +9,12 @@ Supported tools (auto-detected per workspace):
 - **Windsurf / Devin** (`windsurf`)
 - **Antigravity** (`antigravity`)
 - **ChatGPT / Codex** (`chatgpt`)
+- **CodeBuddy** (`codebuddy`)
+- **Qoder** (`qoder`)
+- **Trae** (`trae`)
+- **Kiro** (`kiro`)
+- **VS Code / Copilot / VSCodium** (`vscode`)
+- **Claude Code** (`claude`)
 
 ## Repository layout
 
@@ -35,8 +41,8 @@ Commands:
 Options:
 
 - `-a`, `--all` — include all workspaces in detected tool caches
-- `-d`, `--workspace DIR` — target workspace directory (default: current directory)
-- `-t`, `--tool TOOL` — filter by tool (`cursor`, `windsurf`, `antigravity`, `chatgpt`; default: auto-detect)
+- `-d`, `--workspace DIR` — workspace directory (repeatable; first is primary where `.vibe/` is saved, others are history references; `/archive/` and `/archived/` path variants are auto-added)
+- `-t`, `--tool TOOL` — filter by tool (default: auto-detect)
 - `--json` — output results as JSON (for `list`/`find`)
 - `-s`, `--case-sensitive` — case-sensitive matching for `find`
 - `-v`, `--verbose` — repeat for more verbose logging

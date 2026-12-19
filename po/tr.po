@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: prompts\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 19:28+0800\n"
+"POT-Creation-Date: 2026-12-19 19:50+0800\n"
 "PO-Revision-Date: 2026-12-19 19:30+0800\n"
 "Last-Translator: Lenik <prompts@bodz.net>\n"
 "Language-Team: none\n"
@@ -11,155 +11,155 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/prompts.py:43
+#: src/prompts.py:44
 msgid ""
 "Usage: prompts [OPTION]... [COMMAND] [ARG]...\n"
 "Read and write AI tool caches for user prompts.\n"
-"Supported tools: cursor/grok build, windsurf/devin, antigravity, chatgpt.\n"
+"Supported tools: {tools}.\n"
 msgstr ""
 "Kullanım: prompts [SEÇENEK]... [KOMUT] [ARG]...\n"
 "Kullanıcı istemleri için yapay zeka aracı önbelleklerini okuyun ve yazın.\n"
-"Desteklenen araçlar: cursor/grok build, windsurf/devin, antigravity, chatgpt.\n"
+"Desteklenen araçlar: {tools}.\n"
 
-#: src/prompts.py:48
+#: src/prompts.py:49
 msgid "Commands:\n"
 msgstr "Komutlar:\n"
 
-#: src/prompts.py:50
+#: src/prompts.py:51
 msgid "list prompts from detected tool caches\n"
 msgstr "algılanan araç önbelleklerindeki istemleri listele\n"
 
-#: src/prompts.py:52
+#: src/prompts.py:53
 msgid "search prompts across detected tool caches\n"
 msgstr "algılanan araç önbelleklerinde istem ara\n"
 
-#: src/prompts.py:54
+#: src/prompts.py:55
 #, python-brace-format
 msgid "import from Markdown file/dir (default: {path})\n"
 msgstr "Markdown dosyasından/dizininden içe aktar (varsayılan: {path})\n"
 
-#: src/prompts.py:56
+#: src/prompts.py:57
 #, python-brace-format
 msgid "export to Markdown session files (default command; default: {path})\n"
 msgstr "Markdown oturum dosyalarına dışa aktar (varsayılan komut; varsayılan: {path})\n"
 
-#: src/prompts.py:58
+#: src/prompts.py:59
 msgid "Options:\n"
 msgstr "Seçenekler:\n"
 
-#: src/prompts.py:60
+#: src/prompts.py:61
 msgid "include all workspaces in detected tool caches\n"
 msgstr "algılanan araç önbelleklerindeki tüm çalışma alanlarını dahil et\n"
 
-#: src/prompts.py:62
-msgid "target workspace directory (default: current directory)\n"
-msgstr "hedef çalışma alanı dizini (varsayılan: geçerli dizin)\n"
+#: src/prompts.py:63
+msgid "workspace directory (repeatable; first is primary, others are history refs)\n"
+msgstr "çalışma alanı dizini (tekrarlanabilir; ilki birincil, diğerleri geçmiş referanslarıdır)\n"
 
-#: src/prompts.py:64
+#: src/prompts.py:65
 #, python-brace-format
 msgid "filter by tool ({tools}); default: auto-detect\n"
 msgstr "araca göre filtrele ({tools}); varsayılan: otomatik algıla\n"
 
-#: src/prompts.py:66
+#: src/prompts.py:67
 msgid "output results as JSON (for list/find)\n"
 msgstr "sonuçları JSON olarak yazdır (list/find için)\n"
 
-#: src/prompts.py:68
+#: src/prompts.py:69
 msgid "case-sensitive matching for find\n"
 msgstr "find için büyük/küçük harf duyarlı eşleştirme\n"
 
-#: src/prompts.py:70
+#: src/prompts.py:71
 msgid "repeat for more verbose loggings\n"
 msgstr "daha ayrıntılı günlük kaydı için tekrarlayın\n"
 
-#: src/prompts.py:72
+#: src/prompts.py:73
 msgid "show less logging messages\n"
 msgstr "daha az günlük iletisi göster\n"
 
-#: src/prompts.py:74
+#: src/prompts.py:75
 msgid "display this help and exit\n"
 msgstr "bu yardımı göster ve çık\n"
 
-#: src/prompts.py:76
+#: src/prompts.py:77
 msgid "output version information and exit\n"
 msgstr "sürüm bilgisini göster ve çık\n"
 
-#: src/prompts.py:78
+#: src/prompts.py:79
 #, python-brace-format
 msgid "Report bugs to: <{email}>\n"
 msgstr "Hataları şuraya bildirin: <{email}>\n"
 
-#: src/prompts.py:83
+#: src/prompts.py:84
 #, python-brace-format
 msgid "Copyright (C) {year} {author}\n"
 msgstr "Telif Hakkı (C) {year} {author}\n"
 
-#: src/prompts.py:84
+#: src/prompts.py:85
 msgid "License AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 msgstr "Lisans AGPL-3.0-or-later: <https://www.gnu.org/licenses/agpl-3.0.html>\n"
 
-#: src/prompts.py:85
+#: src/prompts.py:86
 msgid "This is free software: you are free to change and redistribute it.\n"
 msgstr "Bu özgür yazılımdır: değiştirmekte ve yeniden dağıtmakta özgürsünüz.\n"
 
-#: src/prompts.py:86
+#: src/prompts.py:87
 msgid "This project opposes AI exploitation and AI hegemony.\n"
 msgstr "Bu proje yapay zeka sömürüsüne ve yapay zeka hegemonyasına karşıdır.\n"
 
-#: src/prompts.py:89
+#: src/prompts.py:90
 msgid "This project rejects mindless MIT-style licensing and politically naive BSD-style licensing.\n"
 msgstr "Bu proje düşüncesiz MIT tarzı lisanslamayı ve politik olarak saf BSD tarzı lisanslamayı reddeder.\n"
 
-#: src/prompts.py:93
+#: src/prompts.py:94
 msgid "There is NO WARRANTY, to the extent permitted by law.\n"
 msgstr "Yasaların izin verdiği ölçüde HİÇBİR GARANTİ yoktur.\n"
 
-#: src/prompts.py:161 src/prompts.py:172
+#: src/prompts.py:162 src/prompts.py:173
 #, python-brace-format
 msgid "{prog}: option '{opt}' requires an argument"
 msgstr "{prog}: '{opt}' seçeneği bir argüman gerektirir"
 
-#: src/prompts.py:194
+#: src/prompts.py:195
 #, python-brace-format
 msgid "{prog}: unrecognized option '{opt}'"
 msgstr "{prog}: tanınmayan seçenek '{opt}'"
 
-#: src/prompts.py:214
+#: src/prompts.py:219
 #, python-brace-format
 msgid "{prog}: unexpected argument for list: {arg}"
 msgstr "{prog}: list için beklenmeyen argüman: {arg}"
 
-#: src/prompts.py:227
+#: src/prompts.py:232
 #, python-brace-format
 msgid "{prog}: find requires a PATTERN argument"
 msgstr "{prog}: find bir PATTERN argümanı gerektirir"
 
-#: src/prompts.py:253
+#: src/prompts.py:258
 #, python-brace-format
 msgid "Exported {inserted} prompt(s) to {path} ({files} file(s) updated, {skipped} already present)"
 msgstr "{inserted} istem {path} konumuna dışa aktarıldı ({files} dosya güncellendi, {skipped} zaten mevcut)"
 
-#: src/prompts.py:264
+#: src/prompts.py:269
 #, python-brace-format
 msgid "{prog}: path not found: {path}"
 msgstr "{prog}: yol bulunamadı: {path}"
 
-#: src/prompts.py:267
+#: src/prompts.py:272
 #, python-brace-format
 msgid "{prog}: failed to read {path}: {err}"
 msgstr "{prog}: {path} okunamadı: {err}"
 
-#: src/prompts.py:279
+#: src/prompts.py:284
 #, python-brace-format
 msgid "{prog}: no tool workspace cache found for {path}"
 msgstr "{prog}: {path} için araç çalışma alanı önbelleği bulunamadı"
 
-#: src/prompts.py:296
+#: src/prompts.py:301
 #, python-brace-format
 msgid "Imported {prompts} prompt(s) and {gens} generation(s) from {path} into {ws} ({tools})"
 msgstr "{path} konumundan {ws} ({tools}) içine {prompts} istem ve {gens} üretim içe aktarıldı"
 
-#: src/prompts.py:306
+#: src/prompts.py:311
 #, python-brace-format
 msgid "{prog}: unknown command '{cmd}'"
 msgstr "{prog}: bilinmeyen komut '{cmd}'"

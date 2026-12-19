@@ -26,6 +26,12 @@ Supported tools:
 * *windsurf* (Windsurf / Devin)
 * *antigravity* (Antigravity)
 * *chatgpt* (ChatGPT / Codex)
+* *codebuddy* (CodeBuddy / CodeBuddy IDE)
+* *qoder* (Qoder)
+* *trae* (Trae / Trae CN)
+* *kiro* (Kiro)
+* *vscode* (VS Code / Copilot / VSCodium)
+* *claude* (Claude Code)
 
 When project directories are moved or renamed, tools create new workspace
 storage entries and previous prompt history becomes harder to find. *prompts*
@@ -81,12 +87,17 @@ Both `- [x]` and `> [x]` task item prefixes are accepted on import.
   Include all workspaces in detected tool caches.
 
 *-d, --workspace* _DIR_::
-  Target workspace directory (default: current working directory).
+  Workspace directory (may be specified multiple times; default: current
+  working directory). The first directory is primary and determines the default
+  `.vibe/` location; additional directories are searched as historical
+  references for tool caches. If a path contains `/archive/` or `/archived/`,
+  its unarchived variant is automatically added to the search list.
 
 *-t, --tool* _TOOL_::
-  Filter by tool (`cursor`, `windsurf`, `antigravity`, `chatgpt`, or aliases
-  such as `grok-build`, `devin`, `codex`). Default: auto-detect all tools for
-  the workspace.
+  Filter by tool (`cursor`, `windsurf`, `antigravity`, `chatgpt`, `codebuddy`,
+  `qoder`, `trae`, `kiro`, `vscode`, `claude`, or aliases such as `grok-build`,
+  `devin`, `codex`, `claude-code`). Default: auto-detect all tools for the
+  workspace.
 
 *--json*::
   Output results as JSON (for *list* and *find*).

@@ -1,3 +1,11 @@
+prompts (0.0.3) unstable; urgency=medium
+
+  * Support repeatable -d/--workspace with automatic /archive/ and
+    /archived/ path variants, expand supported tools (codebuddy, qoder,
+    trae, kiro, vscode, claude), and add TODO.md
+
+ -- Lenik (谢继雷) <lenik@bodz.net>  Sat, 19 Dec 2026 19:51:32 +0800
+
 prompts (0.0.2) unstable; urgency=medium
 
   * Implement Cursor cache prompt list/find/import/export with SQLite

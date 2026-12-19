@@ -11,14 +11,27 @@ import locale
 import os
 from pathlib import Path
 import sys
-from typing import Any
+from typing import Any, Sequence
 from urllib.parse import unquote, urlparse
 
 TEXT_DOMAIN = "prompts"
 DEFAULT_STORE_DIR = ".vibe"
 SESSION_GAP_MS = 2 * 60 * 60 * 1000  # 2 hours
 
-SUPPORTED_TOOLS = ("cursor", "windsurf", "antigravity", "chatgpt")
+ARCHIVE_DIR_NAMES = frozenset({"archive", "archived"})
+
+SUPPORTED_TOOLS = (
+    "cursor",
+    "windsurf",
+    "antigravity",
+    "chatgpt",
+    "codebuddy",
+    "qoder",
+    "trae",
+    "kiro",
+    "vscode",
+    "claude",
+)
 
 TOOL_ALIASES: dict[str, str] = {
     "cursor": "cursor",
@@ -33,16 +46,48 @@ TOOL_ALIASES: dict[str, str] = {
     "chatgpt": "chatgpt",
     "codex": "chatgpt",
     "openai": "chatgpt",
+    "codebuddy": "codebuddy",
+    "codebuddy-ide": "codebuddy",
+    "tencent-codebuddy": "codebuddy",
+    "qoder": "qoder",
+    "qoder-ide": "qoder",
+    "trae": "trae",
+    "trae-cn": "trae",
+    "marscode": "trae",
+    "kiro": "kiro",
+    "vscode": "vscode",
+    "code": "vscode",
+    "copilot": "vscode",
+    "vscodium": "vscode",
+    "claude": "claude",
+    "claude-code": "claude",
 }
 
 VSCODE_TOOL_APP_DIRS: dict[str, tuple[str, ...]] = {
     "cursor": ("Cursor", "Grok Build", "Grok Bot"),
     "windsurf": ("Windsurf", "Devin"),
     "antigravity": ("Antigravity",),
+    "codebuddy": ("CodeBuddy", "CodeBuddy IDE", "CodeBuddy CN"),
+    "qoder": ("Qoder", "Qoder IDE"),
+    "trae": ("Trae", "Trae CN", "Trae International"),
+    "kiro": ("Kiro",),
+    "vscode": ("Code", "Code - Insiders", "VSCodium"),
 }
 
 
+_trans: gettext.NullTranslations = gettext.translation(
+    TEXT_DOMAIN,
+    localedir=os.environ.get("PROMPTS_LOCALEDIR"),
+    fallback=True,
+)
+
+
+def _(message: str) -> str:
+    return _trans.gettext(message)
+
+
 def init_i18n(argv0: str) -> gettext.NullTranslations:
+    global _trans
     try:
         locale.setlocale(locale.LC_ALL, "")
     except locale.Error:
@@ -54,9 +99,8 @@ def init_i18n(argv0: str) -> gettext.NullTranslations:
         if build_po.is_dir():
             localedir = str(build_po)
 
-    trans = gettext.translation(TEXT_DOMAIN, localedir=localedir, fallback=True)
-    trans.install()
-    return trans
+    _trans = gettext.translation(TEXT_DOMAIN, localedir=localedir, fallback=True)
+    return _trans
 
 
 def normalize_tool_name(name: str) -> str:
@@ -145,6 +189,62 @@ def _paths_match(a: str | None, b: str | None) -> bool:
     if not a or not b:
         return False
     return bool(_path_variants(a) & _path_variants(b))
+
+
+def expand_archive_variants(path: str) -> list[str]:
+    """Return unarchived path variants if *path* contains /archive/ or /archived/."""
+    variants: list[str] = []
+    seen: set[str] = set()
+    for base in (os.path.normpath(os.path.abspath(path)), os.path.normpath(os.path.realpath(path))):
+        parts = list(Path(base).parts)
+        archive_indices = [
+            idx for idx, part in enumerate(parts)
+            if idx > 0 and part.lower() in ARCHIVE_DIR_NAMES
+        ]
+        if not archive_indices:
+            continue
+        stripped_all = [p for idx, p in enumerate(parts) if idx not in archive_indices]
+        if stripped_all:
+            cand = os.path.normpath(str(Path(*stripped_all)))
+            if cand != base and cand not in seen:
+                seen.add(cand)
+                variants.append(cand)
+        if len(archive_indices) > 1:
+            for remove_idx in archive_indices:
+                stripped_one = [p for idx, p in enumerate(parts) if idx != remove_idx]
+                cand = os.path.normpath(str(Path(*stripped_one)))
+                if cand != base and cand not in seen:
+                    seen.add(cand)
+                    variants.append(cand)
+    return variants
+
+
+def resolve_workspace_dirs(workspace_dirs: Sequence[str] | None) -> tuple[str, list[str]]:
+    """Resolve primary workspace dir and full deduplicated lookup dir list.
+
+    The first directory is primary (default destination for saving `.vibe/`).
+    If the primary (or any listed) directory contains `/archive/` or `/archived/`
+    in its path, its unarchived variant is automatically added to the lookup list.
+    """
+    raw = list(workspace_dirs) if workspace_dirs else [os.getcwd()]
+    primary = os.path.normpath(os.path.abspath(raw[0]))
+    lookup: list[str] = []
+    seen: set[str] = set()
+
+    def _add(p: str) -> None:
+        norm = os.path.normpath(os.path.abspath(p))
+        if norm not in seen:
+            seen.add(norm)
+            lookup.append(norm)
+
+    _add(primary)
+    for v in expand_archive_variants(primary):
+        _add(v)
+    for extra in raw[1:]:
+        _add(extra)
+        for v in expand_archive_variants(extra):
+            _add(v)
+    return primary, lookup
 
 
 def _parse_timestamp_ms(val: Any) -> int | None:
