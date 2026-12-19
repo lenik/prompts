@@ -98,11 +98,53 @@ VSCODE_TOOL_APP_DIRS: dict[str, tuple[str, ...]] = {
 }
 
 
-_trans: gettext.NullTranslations = gettext.translation(
-    TEXT_DOMAIN,
-    localedir=os.environ.get("PROMPTS_LOCALEDIR"),
-    fallback=True,
-)
+def _locale_dir_candidates(argv0: str | None) -> list[str]:
+    """Return directories that may contain prompts.mo, most specific first.
+
+    The default gettext lookup uses the Python prefix (e.g. a venv), which
+    never contains the installed catalogs, so the executable's own install
+    prefix and the standard system locale directories must be searched too.
+    """
+    cands: list[str] = []
+    env_dir = os.environ.get("PROMPTS_LOCALEDIR")
+    if env_dir:
+        cands.append(env_dir)
+
+    exe = argv0 or ""
+    if exe and "/" not in exe:
+        import shutil
+
+        exe = shutil.which(exe) or ""
+    if exe and "/" in exe:
+        exe_path = Path(exe).resolve()
+        build_po = exe_path.parent / "po"
+        if build_po.is_dir():
+            cands.append(str(build_po))
+        # <prefix>/bin/prompts -> <prefix>/share/locale
+        cands.append(str(exe_path.parent.parent / "share" / "locale"))
+
+    cands += [
+        os.path.join(sys.base_prefix, "share", "locale"),
+        "/usr/share/locale",
+        "/usr/local/share/locale",
+    ]
+    seen: set[str] = set()
+    result: list[str] = []
+    for d in cands:
+        if d not in seen:
+            seen.add(d)
+            result.append(d)
+    return result
+
+
+def _load_translation(argv0: str | None) -> gettext.NullTranslations:
+    for d in _locale_dir_candidates(argv0):
+        if gettext.find(TEXT_DOMAIN, localedir=d) is not None:
+            return gettext.translation(TEXT_DOMAIN, localedir=d, fallback=True)
+    return gettext.NullTranslations()
+
+
+_trans: gettext.NullTranslations = _load_translation(sys.argv[0] if sys.argv else None)
 
 
 def _(message: str) -> str:
@@ -116,13 +158,7 @@ def init_i18n(argv0: str) -> gettext.NullTranslations:
     except locale.Error:
         pass
 
-    localedir = os.environ.get("PROMPTS_LOCALEDIR")
-    if not localedir and "/" in argv0:
-        build_po = Path(argv0).resolve().parent / "po"
-        if build_po.is_dir():
-            localedir = str(build_po)
-
-    _trans = gettext.translation(TEXT_DOMAIN, localedir=localedir, fallback=True)
+    _trans = _load_translation(argv0)
     return _trans
 
 
