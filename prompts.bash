@@ -6,14 +6,18 @@ _prompts()
 	_init_completion || return
 
 	case "$prev" in
-		-w|--workspace|-c|--cache-dir)
+		-d|--workspace)
 			_filedir -d
+			return
+			;;
+		-t|--tool)
+			COMPREPLY=($(compgen -W 'cursor windsurf antigravity chatgpt' -- "$cur"))
 			return
 			;;
 	esac
 
 	if [[ $cur == -* ]]; then
-		COMPREPLY=($(compgen -W '--all --workspace --cache-dir --json --case-sensitive --verbose --quiet --help --version' -- "$cur"))
+		COMPREPLY=($(compgen -W '--all --workspace --tool --json --case-sensitive --verbose --quiet --help --version' -- "$cur"))
 		return
 	fi
 

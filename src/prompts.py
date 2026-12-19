@@ -12,13 +12,15 @@ from typing import TextIO
 
 from commons import (
     DEFAULT_DB_PATH,
+    SUPPORTED_TOOLS,
     PromptRecord,
     collect_prompts,
-    default_cursor_cache_dir,
+    detect_tools_for_workspace,
+    detect_workspaces,
     export_prompts_to_db,
-    find_workspaces_for_path,
     import_prompts_to_workspace,
     init_i18n,
+    normalize_tool_name,
     read_prompts_from_db,
     search_prompts,
 )
@@ -27,14 +29,15 @@ from commons import (
 def usage(out: TextIO) -> None:
     out.write(
         _("Usage: prompts [OPTION]... [COMMAND] [ARG]...\n"
-          "Read and write Cursor cache for user prompts.\n")
+          "Read and write AI tool caches for user prompts.\n"
+          "Supported tools: cursor/grok build, windsurf/devin, antigravity, chatgpt.\n")
     )
     out.write("\n")
     out.write(_("Commands:\n"))
     out.write("  list               ")
-    out.write(_("list prompts from Cursor cache\n"))
+    out.write(_("list prompts from detected tool caches\n"))
     out.write("  find PATTERN       ")
-    out.write(_("search prompts from Cursor cache\n"))
+    out.write(_("search prompts across detected tool caches\n"))
     out.write("  import [FILE]      ")
     out.write(_("import from SQLite file (default: {path})\n").format(path=DEFAULT_DB_PATH))
     out.write("  export [FILE]      ")
@@ -42,11 +45,11 @@ def usage(out: TextIO) -> None:
     out.write("\n")
     out.write(_("Options:\n"))
     out.write("  -a, --all          ")
-    out.write(_("include all workspaces in Cursor cache\n"))
-    out.write("  -w, --workspace D  ")
+    out.write(_("include all workspaces in detected tool caches\n"))
+    out.write("  -d, --workspace D  ")
     out.write(_("target workspace directory (default: current directory)\n"))
-    out.write("  -c, --cache-dir D  ")
-    out.write(_("override Cursor workspaceStorage directory\n"))
+    out.write("  -t, --tool TOOL    ")
+    out.write(_("filter by tool ({tools}); default: auto-detect\n").format(tools=", ".join(SUPPORTED_TOOLS)))
     out.write("      --json         ")
     out.write(_("output results as JSON (for list/find)\n"))
     out.write("  -s, --case-sensitive ")
@@ -85,7 +88,7 @@ def _print_records(records: list[PromptRecord], as_json: bool, show_workspace: b
 
     for idx, rec in enumerate(records, start=1):
         ts = rec.formatted_time()
-        header = f"[{idx}] {ts}"
+        header = f"[{idx}] {ts} [{rec.tool}]"
         if show_workspace and rec.workspace_path:
             header += f" ({rec.workspace_path})"
         print(header)
@@ -93,14 +96,14 @@ def _print_records(records: list[PromptRecord], as_json: bool, show_workspace: b
             print(f"    {line}")
 
 
-def main(argv: list[str]) -> int:
+def main(argv: list[str], *, home: Path | None = None) -> int:
     init_i18n(argv[0])
 
     args = argv[1:]
     verbose = 0
     all_workspaces = False
     workspace_dir: str | None = None
-    cache_dir: Path | None = None
+    selected_tools: list[str] = []
     as_json = False
     case_sensitive = False
     positional: list[str] = []
@@ -141,7 +144,7 @@ def main(argv: list[str]) -> int:
             case_sensitive = False
             i += 1
             continue
-        if a in ("-w", "--workspace"):
+        if a in ("-d", "--workspace"):
             if i + 1 >= len(args):
                 print(_("{prog}: option '{opt}' requires an argument").format(prog=argv[0], opt=a), file=sys.stderr)
                 return 1
@@ -152,15 +155,27 @@ def main(argv: list[str]) -> int:
             workspace_dir = a.split("=", 1)[1]
             i += 1
             continue
-        if a in ("-c", "--cache-dir"):
+        if a in ("-t", "--tool"):
             if i + 1 >= len(args):
                 print(_("{prog}: option '{opt}' requires an argument").format(prog=argv[0], opt=a), file=sys.stderr)
                 return 1
-            cache_dir = Path(args[i + 1]).expanduser()
+            for part in args[i + 1].split(","):
+                if part.strip():
+                    try:
+                        selected_tools.append(normalize_tool_name(part))
+                    except ValueError as e:
+                        print(f"{argv[0]}: {e}", file=sys.stderr)
+                        return 1
             i += 2
             continue
-        if a.startswith("--cache-dir="):
-            cache_dir = Path(a.split("=", 1)[1]).expanduser()
+        if a.startswith("--tool="):
+            for part in a.split("=", 1)[1].split(","):
+                if part.strip():
+                    try:
+                        selected_tools.append(normalize_tool_name(part))
+                    except ValueError as e:
+                        print(f"{argv[0]}: {e}", file=sys.stderr)
+                        return 1
             i += 1
             continue
         if a.startswith("-") and a != "-":
@@ -169,21 +184,28 @@ def main(argv: list[str]) -> int:
         positional.append(a)
         i += 1
 
-    resolved_cache = cache_dir if cache_dir is not None else default_cursor_cache_dir()
-    if verbose > 0:
-        print(f"{argv[0]}: cache_dir={resolved_cache}", file=sys.stderr)
+    tools_filter: list[str] | None = selected_tools if selected_tools else None
 
     cmd = positional[0] if positional else "export"
     cmd_args = positional[1:] if positional else []
+
+    if verbose > 0:
+        detected = detect_tools_for_workspace(
+            workspace_path=workspace_dir,
+            all_workspaces=all_workspaces or (cmd == "find" and workspace_dir is None),
+            home=home,
+        )
+        print(f"{argv[0]}: detected tools={detected}", file=sys.stderr)
 
     if cmd == "list":
         if cmd_args:
             print(_("{prog}: unexpected argument for list: {arg}").format(prog=argv[0], arg=cmd_args[0]), file=sys.stderr)
             return 1
         records = collect_prompts(
-            resolved_cache,
             workspace_path=workspace_dir,
             all_workspaces=all_workspaces,
+            tools=tools_filter,
+            home=home,
         )
         _print_records(records, as_json=as_json, show_workspace=all_workspaces)
         return 0
@@ -193,12 +215,13 @@ def main(argv: list[str]) -> int:
             print(_("{prog}: find requires a PATTERN argument").format(prog=argv[0]), file=sys.stderr)
             return 1
         pattern = cmd_args[0]
-        # Default to searching all workspaces unless -w/--workspace was explicitly given
+        # Default to searching all workspaces unless -d/--workspace was explicitly given
         search_all = all_workspaces or (workspace_dir is None)
         records = collect_prompts(
-            resolved_cache,
             workspace_path=workspace_dir,
             all_workspaces=search_all,
+            tools=tools_filter,
+            home=home,
         )
         matched = search_prompts(records, pattern, ignore_case=not case_sensitive)
         _print_records(matched, as_json=as_json, show_workspace=search_all)
@@ -207,9 +230,10 @@ def main(argv: list[str]) -> int:
     if cmd == "export":
         db_file = Path(cmd_args[0]) if cmd_args else Path(DEFAULT_DB_PATH)
         records = collect_prompts(
-            resolved_cache,
             workspace_path=workspace_dir,
             all_workspaces=all_workspaces,
+            tools=tools_filter,
+            home=home,
         )
         inserted, skipped = export_prompts_to_db(records, db_file)
         if verbose >= 0:
@@ -232,10 +256,15 @@ def main(argv: list[str]) -> int:
             return 1
 
         target_ws = workspace_dir or os.getcwd()
-        workspaces = find_workspaces_for_path(resolved_cache, target_ws)
+        workspaces = detect_workspaces(
+            workspace_path=target_ws,
+            all_workspaces=False,
+            tools=tools_filter,
+            home=home,
+        )
         if not workspaces:
             print(
-                _("{prog}: no Cursor workspace cache found for {path}").format(
+                _("{prog}: no tool workspace cache found for {path}").format(
                     prog=argv[0], path=target_ws
                 ),
                 file=sys.stderr,
@@ -250,12 +279,14 @@ def main(argv: list[str]) -> int:
             total_gens += added_g
 
         if verbose >= 0:
+            tools_used = ", ".join(dict.fromkeys(ws.tool for ws in workspaces))
             print(
-                _("Imported {prompts} prompt(s) and {gens} generation(s) from {path} into {ws}").format(
+                _("Imported {prompts} prompt(s) and {gens} generation(s) from {path} into {ws} ({tools})").format(
                     prompts=total_prompts,
                     gens=total_gens,
                     path=db_file,
                     ws=target_ws,
+                    tools=tools_used,
                 )
             )
         return 0

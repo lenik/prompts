@@ -9,7 +9,7 @@ v{project-version}, {project-year}
 
 == Name
 
-prompts - read and write Cursor cache for user prompts
+prompts - read and write AI tool caches for user prompts
 
 == Synopsis
 
@@ -17,42 +17,52 @@ prompts - read and write Cursor cache for user prompts
 
 == Description
 
-*prompts* reads and writes Cursor's workspace cache (`state.vscdb`) to list,
-search, export, and import user prompt history.
+*prompts* auto-detects and reads/writes local workspace caches for supported AI
+coding tools to list, search, export, and import user prompt history.
 
-When project directories are moved or renamed, Cursor creates a new workspace
-storage entry and previous prompt history becomes harder to find. *prompts*
+Supported tools:
+
+* *cursor* (Cursor / Grok Build)
+* *windsurf* (Windsurf / Devin)
+* *antigravity* (Antigravity)
+* *chatgpt* (ChatGPT / Codex)
+
+When project directories are moved or renamed, tools create new workspace
+storage entries and previous prompt history becomes harder to find. *prompts*
 saves those prompts into a project-local SQLite database (default:
-`.vibe/prompts.db`) and can restore them into a workspace cache.
+`.vibe/prompts.db`) and can restore them into detected tool caches.
 
 == Commands
 
 *list*::
-  List prompts from Cursor cache for the current workspace (or all workspaces
-  with *-a, --all*).
+  List prompts from detected tool caches for the target workspace (or all
+  workspaces with *-a, --all*).
 
 *find* _PATTERN_::
-  Search prompts across Cursor cache using a regular expression (case-insensitive
-  by default). Searches all workspaces unless *-w, --workspace* is given.
+  Search prompts across detected tool caches using a regular expression
+  (case-insensitive by default). Searches all workspaces unless
+  *-d, --workspace* is given.
 
 *import* [_FILE_]::
   Import prompts from a SQLite database (default: `.vibe/prompts.db`) into the
-  target workspace's Cursor cache (`state.vscdb`).
+  detected tool caches for the target workspace.
 
 *export* [_FILE_]::
-  Export prompts from Cursor cache to a SQLite database (default command;
-  default file: `.vibe/prompts.db`).
+  Export prompts from detected tool caches to a SQLite database (default
+  command; default file: `.vibe/prompts.db`).
 
 == Options
 
 *-a, --all*::
-  Include all workspaces in the Cursor cache.
+  Include all workspaces in detected tool caches.
 
-*-w, --workspace* _DIR_::
+*-d, --workspace* _DIR_::
   Target workspace directory (default: current working directory).
 
-*-c, --cache-dir* _DIR_::
-  Override the Cursor `workspaceStorage` directory.
+*-t, --tool* _TOOL_::
+  Filter by tool (`cursor`, `windsurf`, `antigravity`, `chatgpt`, or aliases
+  such as `grok-build`, `devin`, `codex`). Default: auto-detect all tools for
+  the workspace.
 
 *--json*::
   Output results as JSON (for *list* and *find*).
