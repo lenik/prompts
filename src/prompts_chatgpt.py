@@ -82,6 +82,18 @@ def _read_codex_rollout_prompts(
     if not rollout_path.is_file():
         return []
     records: list[PromptRecord] = []
+    active_rec: PromptRecord | None = None
+    active_end_ms: int | None = None
+    current_model: str | None = None
+
+    def _finalize_turn() -> None:
+        nonlocal active_rec, active_end_ms
+        if active_rec is not None and active_rec.unix_ms is not None and active_end_ms is not None:
+            if active_end_ms > active_rec.unix_ms and active_rec.spend_ms is None:
+                active_rec.spend_ms = active_end_ms - active_rec.unix_ms
+        active_rec = None
+        active_end_ms = None
+
     try:
         with rollout_path.open("r", encoding="utf-8", errors="replace") as fh:
             for line in fh:
@@ -95,15 +107,25 @@ def _read_codex_rollout_prompts(
                 if not isinstance(obj, dict):
                     continue
                 ts = _parse_timestamp_ms(obj.get("timestamp"))
+                ev_type = obj.get("type")
                 payload = obj.get("payload")
                 if not isinstance(payload, dict):
                     continue
+
+                if ev_type == "turn_context":
+                    mdl = payload.get("model")
+                    if isinstance(mdl, str) and mdl.strip():
+                        current_model = mdl.strip()
+                        if active_rec is not None and active_rec.model is None:
+                            active_rec.model = current_model
+                    continue
+
                 text: str | None = None
-                if obj.get("type") == "event_msg" and payload.get("type") == "user_message":
+                if ev_type == "event_msg" and payload.get("type") == "user_message":
                     msg = payload.get("message")
                     if isinstance(msg, str) and msg.strip():
                         text = msg
-                elif obj.get("type") == "response_item" and payload.get("role") == "user":
+                elif ev_type == "response_item" and payload.get("role") == "user":
                     content = payload.get("content")
                     if isinstance(content, list):
                         parts = [
@@ -114,21 +136,32 @@ def _read_codex_rollout_prompts(
                         joined = "\n".join(p for p in parts if p.strip())
                         if joined.strip():
                             text = joined
+
                 if text:
-                    records.append(
-                        PromptRecord(
-                            text=text,
-                            unix_ms=ts,
-                            generation_uuid=thread_id,
-                            prompt_type="codex",
-                            command_type=None,
-                            workspace_path=workspace_path,
-                            workspace_hash="codex",
-                            source="codex-rollout",
-                            tool="chatgpt",
-                            session_id=thread_id,
-                        )
+                    _finalize_turn()
+                    rec = PromptRecord(
+                        text=text,
+                        unix_ms=ts,
+                        generation_uuid=thread_id,
+                        prompt_type="codex",
+                        command_type=None,
+                        workspace_path=workspace_path,
+                        workspace_hash="codex",
+                        source="codex-rollout",
+                        tool="chatgpt",
+                        session_id=thread_id,
+                        model=current_model,
                     )
+                    records.append(rec)
+                    active_rec = rec
+                    active_end_ms = ts
+                elif active_rec is not None:
+                    cand_ms = _parse_timestamp_ms(payload.get("completed_at_ms")) or ts
+                    if cand_ms is not None and (active_end_ms is None or cand_ms > active_end_ms):
+                        active_end_ms = cand_ms
+                    if ev_type == "event_msg" and payload.get("type") == "task_complete":
+                        _finalize_turn()
+        _finalize_turn()
     except OSError:
         pass
     return records
@@ -168,6 +201,26 @@ def _read_chatgpt_conversations(conv_path: Path) -> list[PromptRecord]:
             if not text.strip():
                 continue
             ts = _parse_timestamp_ms(msg.get("create_time"))
+            spend_ms: int | None = None
+            model_name: str | None = None
+            children = node.get("children")
+            if isinstance(children, list):
+                for cid in children:
+                    cnode = mapping.get(cid)
+                    if not isinstance(cnode, dict):
+                        continue
+                    cmsg = cnode.get("message")
+                    if not isinstance(cmsg, dict):
+                        continue
+                    cauth = cmsg.get("author")
+                    if isinstance(cauth, dict) and cauth.get("role") == "assistant":
+                        cts = _parse_timestamp_ms(cmsg.get("update_time") or cmsg.get("create_time"))
+                        if ts is not None and cts is not None and cts > ts:
+                            spend_ms = cts - ts
+                        cmeta = cmsg.get("metadata")
+                        if isinstance(cmeta, dict) and isinstance(cmeta.get("model_slug"), str):
+                            model_name = cmeta["model_slug"]
+                        break
             records.append(
                 PromptRecord(
                     text=text,
@@ -180,6 +233,8 @@ def _read_chatgpt_conversations(conv_path: Path) -> list[PromptRecord]:
                     source="chatgpt-conversations",
                     tool="chatgpt",
                     session_id=conv_id,
+                    spend_ms=spend_ms,
+                    model=model_name,
                 )
             )
     return records

@@ -4,12 +4,13 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import datetime
 import gettext
 import locale
 import os
 from pathlib import Path
+import re
 import sys
 from typing import Any, Sequence
 from urllib.parse import unquote, urlparse
@@ -149,6 +150,9 @@ class PromptRecord:
     session_id: str | None = None
     response: str | None = None
     done: bool = True
+    spend_ms: int | None = None
+    model: str | None = None
+    extras: dict[str, str] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -158,6 +162,11 @@ class PromptRecord:
             return "---- -- -- --:--:--"
         dt = datetime.fromtimestamp(self.unix_ms / 1000.0)
         return dt.strftime("%Y-%m-%d %H:%M:%S")
+
+    def formatted_spend(self) -> str | None:
+        if self.spend_ms is None or self.spend_ms < 0:
+            return None
+        return format_duration_ms(self.spend_ms)
 
 
 @dataclass
@@ -245,6 +254,79 @@ def resolve_workspace_dirs(workspace_dirs: Sequence[str] | None) -> tuple[str, l
         for v in expand_archive_variants(extra):
             _add(v)
     return primary, lookup
+
+
+_DURATION_TOKEN_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(ms|d|h|m|s)", re.IGNORECASE)
+_DURATION_COLON_RE = re.compile(r"^(?:(\d+):)?(\d{1,2}):(\d{1,2}(?:\.\d+)?)$")
+_DURATION_UNIT_MS: dict[str, float] = {
+    "ms": 1.0,
+    "s": 1000.0,
+    "m": 60_000.0,
+    "h": 3_600_000.0,
+    "d": 86_400_000.0,
+}
+
+
+def format_duration_ms(ms: int) -> str:
+    if ms <= 0:
+        return "0s"
+    if ms < 1000:
+        return f"{ms}ms"
+    if ms < 60_000:
+        if ms % 1000 == 0:
+            return f"{ms // 1000}s"
+        val = f"{ms / 1000.0:.1f}".rstrip("0").rstrip(".")
+        return f"{val}s"
+    total_s = int(round(ms / 1000.0))
+    days, rem = divmod(total_s, 86400)
+    hours, rem = divmod(rem, 3600)
+    minutes, seconds = divmod(rem, 60)
+    parts: list[str] = []
+    if days:
+        parts.append(f"{days}d")
+    if hours:
+        parts.append(f"{hours}h")
+    if minutes:
+        parts.append(f"{minutes}m")
+    if seconds or not parts:
+        parts.append(f"{seconds}s")
+    return "".join(parts)
+
+
+def parse_duration_ms(val: Any) -> int | None:
+    if isinstance(val, bool) or val is None:
+        return None
+    if isinstance(val, (int, float)):
+        return int(round(val)) if val >= 0 else None
+    if not isinstance(val, str):
+        return None
+    s = val.strip()
+    if not s:
+        return None
+    cm = _DURATION_COLON_RE.match(s)
+    if cm:
+        hours = int(cm.group(1) or 0)
+        minutes = int(cm.group(2))
+        seconds = float(cm.group(3))
+        return int(round((hours * 3600 + minutes * 60 + seconds) * 1000.0))
+    tokens = list(_DURATION_TOKEN_RE.finditer(s))
+    if tokens:
+        # Ensure the entire string consists only of duration tokens and whitespace
+        covered = "".join(m.group(0) for m in tokens)
+        if re.sub(r"\s+", "", covered) == re.sub(r"\s+", "", s):
+            total_ms = 0.0
+            for m in tokens:
+                amount = float(m.group(1))
+                unit = m.group(2).lower()
+                total_ms += amount * _DURATION_UNIT_MS[unit]
+            return int(round(total_ms))
+    try:
+        num = float(s)
+        if num >= 0:
+            return int(round(num * 1000.0))
+    except ValueError:
+        pass
+    return None
 
 
 def _parse_timestamp_ms(val: Any) -> int | None:

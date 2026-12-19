@@ -102,6 +102,9 @@ def _print_records(records: list[PromptRecord], as_json: bool, show_workspace: b
     for idx, rec in enumerate(records, start=1):
         ts = rec.formatted_time()
         header = f"[{idx}] {ts} [{rec.tool}]"
+        spend = rec.formatted_spend()
+        if spend:
+            header += f" ({spend})"
         if show_workspace and rec.workspace_path:
             header += f" ({rec.workspace_path})"
         print(header)

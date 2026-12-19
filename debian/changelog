@@ -1,3 +1,11 @@
+prompts (0.0.4) unstable; urgency=medium
+
+  * Move task item metadata ({ id ... } { at ... } { spend ... } and
+    extensions) to indented trailer lines and extract response duration
+    (spend) from tool caches
+
+ -- Lenik (谢继雷) <lenik@bodz.net>  Sat, 19 Dec 2026 20:00:48 +0800
+
 prompts (0.0.3) unstable; urgency=medium
 
   * Support repeatable -d/--workspace with automatic /archive/ and

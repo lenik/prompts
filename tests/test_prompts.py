@@ -132,6 +132,21 @@ class PromptsTests(unittest.TestCase):
         )
         self.assertEqual(lookup, lookup_explicit)
 
+    def test_duration_format_and_parse(self) -> None:
+        self.assertEqual(pc.format_duration_ms(0), "0s")
+        self.assertEqual(pc.format_duration_ms(450), "450ms")
+        self.assertEqual(pc.format_duration_ms(5300), "5.3s")
+        self.assertEqual(pc.format_duration_ms(12000), "12s")
+        self.assertEqual(pc.format_duration_ms(184000), "3m4s")
+        self.assertEqual(pc.format_duration_ms(3661000), "1h1m1s")
+
+        self.assertEqual(pc.parse_duration_ms("450ms"), 450)
+        self.assertEqual(pc.parse_duration_ms("5.3s"), 5300)
+        self.assertEqual(pc.parse_duration_ms("12s"), 12000)
+        self.assertEqual(pc.parse_duration_ms("3m4s"), 184000)
+        self.assertEqual(pc.parse_duration_ms("1h1m1s"), 3661000)
+        self.assertEqual(pc.parse_duration_ms("03:04"), 184000)
+
     def test_markdown_format_and_parse_roundtrip(self) -> None:
         multiline_text = (
             "first line of prompt\n"
@@ -151,6 +166,9 @@ class PromptsTests(unittest.TestCase):
             tool="cursor",
             response="assistant reply line 1\nassistant reply line 2",
             done=True,
+            spend_ms=184000,
+            model="claude-sonnet",
+            extras={"tokens": "1234"},
         )
         rec2 = pc.PromptRecord(
             text="pending follow-up",
@@ -176,9 +194,15 @@ class PromptsTests(unittest.TestCase):
 
         md = pc.format_session_markdown(doc)
         self.assertIn("## Design discussion", md)
-        self.assertIn("- [x] first line of prompt { at ", md)
+        self.assertIn("- [x] first line of prompt\n", md)
+        self.assertNotIn("<!--", md)
         self.assertIn("    > assistant reply line 1", md)
-        self.assertIn("- [ ] pending follow-up { at ", md)
+        self.assertIn(
+            "    { id uuid-1 } { at ",
+            md,
+        )
+        self.assertIn("{ spend 3m4s } { type composer } { cmd 4 } { model claude-sonnet } { tokens 1234 }", md)
+        self.assertIn("- [ ] pending follow-up\n    { id uuid-2 } { at ", md)
 
         parsed = pc.parse_session_markdown(md)
         self.assertEqual(parsed.title, "Design discussion")
@@ -187,22 +211,136 @@ class PromptsTests(unittest.TestCase):
         self.assertEqual(parsed.records[0].text, multiline_text)
         self.assertEqual(parsed.records[0].generation_uuid, "uuid-1")
         self.assertEqual(parsed.records[0].command_type, 4)
+        self.assertEqual(parsed.records[0].spend_ms, 184000)
+        self.assertEqual(parsed.records[0].model, "claude-sonnet")
+        self.assertEqual(parsed.records[0].extras, {"tokens": "1234"})
         self.assertEqual(parsed.records[0].response, "assistant reply line 1\nassistant reply line 2")
         self.assertTrue(parsed.records[0].done)
         self.assertEqual(parsed.records[1].text, "pending follow-up")
         self.assertFalse(parsed.records[1].done)
+        self.assertIsNone(parsed.records[1].spend_ms)
 
-    def test_parse_blockquote_task_items(self) -> None:
+    def test_parse_legacy_and_blockquote_task_items(self) -> None:
         raw = (
             "## Manual notes\n\n"
             "tool: cursor\n\n"
-            "> [x] blockquote style prompt { at 2026-12-19 19:20:00 }\n"
+            "- [x] legacy prompt { at 2026-12-19 19:02:50 } <!-- id:old-1 type:composer cmd:4 -->\n"
+            "    body line\n\n"
+            "> [x] blockquote style prompt\n"
             "    extra detail\n"
+            "    { id bq-1 } { at 2026-12-19 19:20:00 } { spend 12.5s }\n"
         )
         parsed = pc.parse_session_markdown(raw)
-        self.assertEqual(len(parsed.records), 1)
-        self.assertEqual(parsed.records[0].text, "blockquote style prompt\nextra detail")
+        self.assertEqual(len(parsed.records), 2)
+        self.assertEqual(parsed.records[0].text, "legacy prompt\nbody line")
+        self.assertEqual(parsed.records[0].generation_uuid, "old-1")
+        self.assertEqual(parsed.records[0].command_type, 4)
         self.assertIsNotNone(parsed.records[0].unix_ms)
+
+        self.assertEqual(parsed.records[1].text, "blockquote style prompt\nextra detail")
+        self.assertEqual(parsed.records[1].generation_uuid, "bq-1")
+        self.assertEqual(parsed.records[1].spend_ms, 12500)
+        self.assertIsNotNone(parsed.records[1].unix_ms)
+
+    def test_spend_extraction_from_cursor_and_claude(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp) / "home"
+            proj = str(Path(tmp) / "proj")
+            os.makedirs(proj, exist_ok=True)
+
+            _make_vscode_workspace(
+                home,
+                "Cursor",
+                "h-cur",
+                proj,
+                generations=[
+                    {
+                        "unixMs": 1700000000000,
+                        "generationUUID": "g-1",
+                        "type": "composer",
+                        "textDescription": "compute spend",
+                    }
+                ],
+                extra_items={
+                    "composer.composerData": {"selectedComposerIds": ["cid-1"]},
+                },
+            )
+            global_dir = pc._user_config_base(home) / "Cursor" / "User" / "globalStorage"
+            global_dir.mkdir(parents=True, exist_ok=True)
+            gcon = sqlite3.connect(str(global_dir / "state.vscdb"))
+            gcon.execute("CREATE TABLE cursorDiskKV (key TEXT PRIMARY KEY, value BLOB)")
+            gcon.execute(
+                "INSERT INTO cursorDiskKV (key, value) VALUES (?, ?)",
+                (
+                    "bubbleId:cid-1:b1",
+                    json.dumps(
+                        {
+                            "type": 1,
+                            "createdAt": "2023-11-14T22:13:20.000Z",
+                            "text": "compute spend",
+                            "modelInfo": {"modelName": "grok-code"},
+                        }
+                    ),
+                ),
+            )
+            gcon.execute(
+                "INSERT INTO cursorDiskKV (key, value) VALUES (?, ?)",
+                (
+                    "bubbleId:cid-1:b2",
+                    json.dumps(
+                        {
+                            "type": 2,
+                            "createdAt": "2023-11-14T22:14:05.000Z",
+                            "text": "done",
+                        }
+                    ),
+                ),
+            )
+            gcon.commit()
+            gcon.close()
+
+            # Claude session with turn_duration
+            proj_dir = home / ".claude" / "projects" / "demo"
+            proj_dir.mkdir(parents=True, exist_ok=True)
+            (proj_dir / "s1.jsonl").write_text(
+                "\n".join(
+                    [
+                        json.dumps(
+                            {
+                                "type": "user",
+                                "cwd": proj,
+                                "timestamp": "2026-12-19T19:00:00Z",
+                                "sessionId": "cs-1",
+                                "uuid": "cu-1",
+                                "message": {"role": "user", "content": "claude prompt"},
+                            }
+                        ),
+                        json.dumps(
+                            {
+                                "type": "assistant",
+                                "timestamp": "2026-12-19T19:00:15Z",
+                                "message": {"model": "claude-opus-4"},
+                            }
+                        ),
+                        json.dumps(
+                            {
+                                "type": "system",
+                                "subtype": "turn_duration",
+                                "durationMs": 15200,
+                            }
+                        ),
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+
+            records = pc.collect_prompts(workspace_path=proj, home=home)
+            by_tool = {r.tool: r for r in records}
+            self.assertEqual(by_tool["cursor"].spend_ms, 45000)
+            self.assertEqual(by_tool["cursor"].model, "grok-code")
+            self.assertEqual(by_tool["claude"].spend_ms, 15200)
+            self.assertEqual(by_tool["claude"].model, "claude-opus-4")
 
     def test_auto_detect_multiple_tools(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
